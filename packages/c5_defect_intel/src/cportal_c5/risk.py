@@ -8,6 +8,11 @@ fails) = P(Y > Ac), Y ~ BetaBinomial(n, m κ, (1 - m) κ) for the lot's plan. Ba
 historical failure rate. Scored by Brier score and reliability on the last `test_days`, each
 lot predicted from earlier lots only.
 
+**Next lots (F-6).** How many of a line's next 10 lots fail AQL: Monte Carlo with the line's mean
+drawn from its posterior, each lot's rate around it (κ) and its defects binomial, so the band
+carries both the line's uncertainty and lot-to-lot spread. Backtest: from the start of the test
+window, each line's next (up to 10) lots, against the base rate's binomial count.
+
 **SPC.** Per line, a p-chart (centre from the line's earlier lots, 3σ limits per sample size)
 and an EWMA (λ from config) with its own limit; points above either raise an alarm.
 """
@@ -15,6 +20,7 @@ and an EWMA (λ from config) with its own limit; points above either raise an al
 from __future__ import annotations
 
 import math
+import zlib
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -23,7 +29,7 @@ from uuid import UUID
 
 import numpy as np
 from cportal_core.models import Batch, Product
-from scipy.stats import betabinom
+from scipy.stats import betabinom, binom
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -153,6 +159,86 @@ class RiskModel:
         return float(betabinom.sf(accept, n, m * k, (1 - m) * k))  # the next lot varies too
 
 
+def failing_lots(
+    model: RiskModel,
+    line_key: str,
+    facility_id: UUID,
+    industry: str,
+    at: datetime,
+    plans: list[tuple[int, int]],
+    draws: int = 4000,
+) -> np.ndarray:
+    """Monte Carlo count of failing lots among `plans` [(sample size, accept number)]."""
+    a, b = model.posterior(line_key, facility_id, industry, at)
+    k = model.kappa.get(industry, 100.0)
+    rng = np.random.default_rng(zlib.crc32(line_key.encode()))
+    m = rng.beta(a, b, size=(draws, 1))
+    rate = rng.beta(m * k, (1 - m) * k, size=(draws, len(plans)))
+    n = np.array([p[0] for p in plans])
+    accept = np.array([p[1] for p in plans])
+    return np.asarray((rng.binomial(n, rate) > accept).sum(axis=1))
+
+
+def next_lots(
+    model: RiskModel,
+    line_key: str,
+    facility_id: UUID,
+    industry: str,
+    at: datetime,
+    n: int,
+    accept: int,
+    lots: int = 10,
+) -> dict[str, Any]:
+    """The next `lots` lots on the line's current sampling plan: failures expected, 80 % band,
+    P(at least one fails) and the whole distribution (0…lots)."""
+    fails = failing_lots(model, line_key, facility_id, industry, at, [(n, accept)] * lots)
+    dist = np.bincount(fails, minlength=lots + 1) / len(fails)
+    return {
+        "lots": lots,
+        "sample_size": n,
+        "accept": accept,
+        "expected_failures": round(float(fails.mean()), 2),
+        "band_80": [int(np.quantile(fails, 0.1)), int(np.quantile(fails, 0.9))],
+        "p_any": round(float((fails > 0).mean()), 3),
+        "distribution": [round(float(x), 4) for x in dist],
+    }
+
+
+def backtest_next(
+    model: RiskModel, test: list[Lot], cut: datetime, base: dict[str, float], lots: int = 10
+) -> dict[str, Any]:
+    """From `cut`, each line's next (up to `lots`) lots: absolute error of the expected count and
+    whether the 80 % band held the observed count, against the base rate's binomial count."""
+    by_line: dict[str, list[Lot]] = defaultdict(list)
+    for lot in sorted(test, key=lambda x: x.produced_at):
+        by_line[lot.line_key].append(lot)
+    err, err_base, held, held_base, horizon = [], [], [], [], []
+    for key, rows in by_line.items():
+        rows = rows[:lots]
+        first = rows[0]
+        plans = [(r.n, r.accept) for r in rows]
+        fails = failing_lots(model, key, first.facility_id, first.industry, cut, plans)
+        seen = sum(r.failed for r in rows)
+        lo, hi = np.quantile(fails, [0.1, 0.9])
+        p = base[first.industry]
+        blo, bhi = binom.ppf([0.1, 0.9], len(rows), p)
+        err.append(abs(float(fails.mean()) - seen))
+        err_base.append(abs(len(rows) * p - seen))
+        held.append(lo <= seen <= hi)
+        held_base.append(blo <= seen <= bhi)
+        horizon.append(len(rows))
+    if not err:
+        return {"lines": 0}
+    return {
+        "lines": len(err),
+        "mean_lots": round(float(np.mean(horizon)), 1),
+        "mae": round(float(np.mean(err)), 3),
+        "mae_base_rate": round(float(np.mean(err_base)), 3),
+        "coverage_80": round(float(np.mean(held)), 3),
+        "coverage_80_base_rate": round(float(np.mean(held_base)), 3),
+    }
+
+
 def evaluate(lots: list[Lot], test_days: int | None = None) -> dict[str, Any]:
     """C5-AC05: Brier and reliability on the last `test_days`, vs the historical base rate."""
     test_days = test_days or int(load_config()["risk"]["test_days"])
@@ -198,6 +284,7 @@ def evaluate(lots: list[Lot], test_days: int | None = None) -> dict[str, Any]:
         "brier_base_rate": round(float(np.mean((naive - y) ** 2)), 4),
         "base_rate": {k: round(v, 4) for k, v in base.items()},
         "reliability": bins,
+        "next10": backtest_next(model, test, cut, base),
     }
 
 

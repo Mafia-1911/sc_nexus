@@ -69,6 +69,18 @@ class LotDetailOut(BaseModel):
     line: dict[str, Any] | None
 
 
+class NextLotsOut(BaseModel):
+    """F-6: failing lots among the line's next `lots` lots on its current sampling plan."""
+
+    lots: int
+    sample_size: int
+    accept: int
+    expected_failures: float
+    band_80: list[int]
+    p_any: float
+    distribution: list[float]
+
+
 class LineOut(BaseModel):
     id: UUID
     facility_id: UUID
@@ -79,6 +91,7 @@ class LineOut(BaseModel):
     rate: float
     alarm_now: bool
     alarms: int
+    next10: NextLotsOut | None = None
 
 
 class SpcOut(BaseModel):

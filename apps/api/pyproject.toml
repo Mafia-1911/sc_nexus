@@ -12,6 +12,7 @@ dependencies = [
     "cportal-c5",
     "cportal-c6",
     "cportal-core",
+    "cportal-nexus",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
 ]

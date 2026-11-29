@@ -322,6 +322,27 @@ def test_nexus_fusion_on_events(client: TestClient) -> None:
     assert detail["event"]["confidence_fused"] == strike["confidence_fused"]
 
 
+def test_shipment_carbon_statement_cites_every_leg(client: TestClient) -> None:
+    """F-5 (A-153): CO2e per leg = km × tonnes × the cited DESNZ factor; sea legs use sea routes;
+    the badge stays synthetic (fictional shipment) with the real sources listed."""
+    rows = client.get("/api/v1/shipments", params={"limit": 50, "active": True}).json()["data"]
+    s = next(x for x in rows if x["status"] in ("in_transit", "planned"))
+    body = client.get(f"/api/v1/shipments/{s['id']}/carbon").json()
+    c = body["data"]
+    assert body["meta"]["mode"] == "synthetic"
+    assert {"DS-GEO-05", "DS-PORT-08"} <= set(body["meta"]["sources"])
+    assert c["legs"] and c["excluded"] and "not a verified" in c["method"]
+    for leg in c["legs"]:
+        expect = leg["km"] * leg["tonnes"] * leg["factor"]["value"]
+        assert leg["co2e_kg"] == pytest.approx(expect, rel=2e-3, abs=0.05)
+        assert leg["factor"]["source"] == "DS-GEO-05" and leg["factor"]["scope"] == "TTW"
+    assert c["co2e_kg"] == pytest.approx(sum(x["co2e_kg"] for x in c["legs"]), abs=0.2)
+    sea = [x for x in c["legs"] if x["mode"] == "sea"]
+    assert all(x["distance_basis"].startswith(("stored sea lane", "sea route")) for x in sea)
+    missing = "00000000-0000-0000-0000-000000000000"
+    assert client.get(f"/api/v1/shipments/{missing}/carbon").status_code == 404
+
+
 def test_nexus_door_eta_for_every_open_shipment(client: TestClient) -> None:
     """NX-AC02: P10/P50/P90 and P(on time) on every open shipment; disruptions are evidence."""
     rows = client.get("/api/v1/shipments", params={"limit": 500, "active": True}).json()["data"]

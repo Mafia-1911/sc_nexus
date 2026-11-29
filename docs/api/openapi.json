@@ -321,6 +321,242 @@
         "title": "BriefOut",
         "type": "object"
       },
+      "CarbonFactorOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "value",
+          "unit",
+          "year",
+          "scope",
+          "source"
+        ],
+        "title": "CarbonFactorOut",
+        "type": "object"
+      },
+      "CarbonLegOut": {
+        "properties": {
+          "co2e_kg": {
+            "title": "Co2E Kg",
+            "type": "number"
+          },
+          "distance_basis": {
+            "title": "Distance Basis",
+            "type": "string"
+          },
+          "distance_estimate": {
+            "title": "Distance Estimate",
+            "type": "boolean"
+          },
+          "factor": {
+            "$ref": "#/components/schemas/CarbonFactorOut"
+          },
+          "from_locode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Locode"
+          },
+          "from_name": {
+            "title": "From Name",
+            "type": "string"
+          },
+          "km": {
+            "title": "Km",
+            "type": "number"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "tkm": {
+            "title": "Tkm",
+            "type": "number"
+          },
+          "to_locode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Locode"
+          },
+          "to_name": {
+            "title": "To Name",
+            "type": "string"
+          },
+          "tonnes": {
+            "title": "Tonnes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "seq",
+          "mode",
+          "from_name",
+          "to_name",
+          "from_locode",
+          "to_locode",
+          "km",
+          "distance_basis",
+          "distance_estimate",
+          "tonnes",
+          "tkm",
+          "factor",
+          "co2e_kg"
+        ],
+        "title": "CarbonLegOut",
+        "type": "object"
+      },
+      "CarbonOut": {
+        "properties": {
+          "by_mode": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "By Mode",
+            "type": "object"
+          },
+          "cargo_profile": {
+            "title": "Cargo Profile",
+            "type": "string"
+          },
+          "co2e_kg": {
+            "title": "Co2E Kg",
+            "type": "number"
+          },
+          "excluded": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "g_per_tkm": {
+            "title": "G Per Tkm",
+            "type": "number"
+          },
+          "kg_per_teu": {
+            "title": "Kg Per Teu",
+            "type": "number"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/CarbonLegOut"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "shipment_id": {
+            "format": "uuid",
+            "title": "Shipment Id",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "teu": {
+            "title": "Teu",
+            "type": "number"
+          },
+          "teu_basis": {
+            "title": "Teu Basis",
+            "type": "string"
+          },
+          "tkm": {
+            "title": "Tkm",
+            "type": "number"
+          },
+          "tonnes": {
+            "title": "Tonnes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "shipment_id",
+          "reference",
+          "cargo_profile",
+          "teu",
+          "teu_basis",
+          "tonnes",
+          "legs",
+          "co2e_kg",
+          "tkm",
+          "g_per_tkm",
+          "kg_per_teu",
+          "by_mode",
+          "method",
+          "excluded",
+          "sources"
+        ],
+        "title": "CarbonOut",
+        "type": "object"
+      },
       "CellOut": {
         "properties": {
           "additional_pct": {
@@ -1048,6 +1284,22 @@
           "meta"
         ],
         "title": "Envelope[BriefOut]",
+        "type": "object"
+      },
+      "Envelope_CarbonOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CarbonOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[CarbonOut]",
         "type": "object"
       },
       "Envelope_CriticalOut_": {
@@ -3032,6 +3284,16 @@
             "title": "Line",
             "type": "string"
           },
+          "next10": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextLotsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "p_fail_next": {
             "title": "P Fail Next",
             "type": "number"
@@ -4261,6 +4523,56 @@
           "data_mode"
         ],
         "title": "NewsOut",
+        "type": "object"
+      },
+      "NextLotsOut": {
+        "description": "F-6: failing lots among the line's next `lots` lots on its current sampling plan.",
+        "properties": {
+          "accept": {
+            "title": "Accept",
+            "type": "integer"
+          },
+          "band_80": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Band 80",
+            "type": "array"
+          },
+          "distribution": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Distribution",
+            "type": "array"
+          },
+          "expected_failures": {
+            "title": "Expected Failures",
+            "type": "number"
+          },
+          "lots": {
+            "title": "Lots",
+            "type": "integer"
+          },
+          "p_any": {
+            "title": "P Any",
+            "type": "number"
+          },
+          "sample_size": {
+            "title": "Sample Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lots",
+          "sample_size",
+          "accept",
+          "expected_failures",
+          "band_80",
+          "p_any",
+          "distribution"
+        ],
+        "title": "NextLotsOut",
         "type": "object"
       },
       "NodeDetailOut": {
@@ -10464,6 +10776,97 @@
           }
         },
         "summary": "Get Shipment",
+        "tags": [
+          "shipments"
+        ]
+      }
+    },
+    "/api/v1/shipments/{shipment_id}/carbon": {
+      "get": {
+        "description": "F-5 carbon statement: CO2e per leg (distance \u00d7 cargo mass \u00d7 DESNZ factor), with what is\nleft out. The shipment is fictional; the distances and factors are real sources.",
+        "operationId": "get_shipment_carbon_api_v1_shipments__shipment_id__carbon_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shipment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Shipment Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario key for synthetic rows; omit for real data only",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "baseline",
+              "description": "Scenario key for synthetic rows; omit for real data only",
+              "title": "Scenario"
+            }
+          },
+          {
+            "description": "Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD",
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_CarbonOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Shipment Carbon",
         "tags": [
           "shipments"
         ]

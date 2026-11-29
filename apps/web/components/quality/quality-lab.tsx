@@ -8,6 +8,7 @@ import { inspectImage, loadGallery, loadLot, loadSpc } from "@/app/(app)/quality
 import { decide } from "@/app/(app)/radar/actions";
 import { DataBadge } from "@/components/data-badge";
 import { HeatImage } from "@/components/quality/heat-image";
+import { NextLots } from "@/components/quality/next-lots";
 import { SpcChart } from "@/components/quality/spc-chart";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -276,7 +277,7 @@ export function QualityLab({
               </div>
             }
           />
-          <div className="max-h-[460px] overflow-auto">
+          <div className="max-h-[460px] overflow-auto" tabIndex={0} role="region" aria-label="Lot board">
             <table className="w-full text-sm" data-testid="lot-board">
               <thead className="sticky top-0 bg-surface text-left text-xs text-muted">
                 <tr>
@@ -321,6 +322,7 @@ export function QualityLab({
             ))}
           </ul>
           {spc ? <SpcChart spc={spc} /> : <div className="skeleton h-48 w-full" />}
+          {line ? <NextLots line={line} backtest={summary.lot_risk.next10 as Record<string, number> | undefined} /> : null}
         </Card>
       </div>
       <Card>

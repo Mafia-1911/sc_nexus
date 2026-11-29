@@ -22,6 +22,7 @@ from cportal_core.models import (
     Shipment,
     ShipmentLeg,
 )
+from cportal_nexus import carbon
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select
 
@@ -52,6 +53,28 @@ def list_shipments(
     rows = session.scalars(q.order_by(Shipment.planned_eta).limit(limit)).all()
     etas = _door_etas(session, [s.id for s in rows])
     return Envelope(data=[_shipment(s, etas.get(s.id)) for s in rows], meta=meta(rows, scope))
+
+
+@router.get(
+    "/shipments/{shipment_id}/carbon",
+    response_model=Envelope[carbon.CarbonOut],
+    tags=["shipments"],
+)
+def get_shipment_carbon(
+    shipment_id: UUID, session: SessionDep, scope: ScopeDep
+) -> Envelope[carbon.CarbonOut]:
+    """F-5 carbon statement: CO2e per leg (distance × cargo mass × DESNZ factor), with what is
+    left out. The shipment is fictional; the distances and factors are real sources."""
+    row = session.scalar(select(Shipment).where(Shipment.id == shipment_id, scope.rows(Shipment)))
+    if row is None:
+        raise HTTPException(404, "shipment not found")
+    out = carbon.statement(session, row)
+    if out is None:
+        raise HTTPException(404, "shipment has no legs")
+    note = "Fictional shipment; distances (DS-PORT-08) and factors (DS-GEO-05) are real"
+    m = meta([row], scope, note=note)
+    m.sources = sorted(set(m.sources) | set(out.sources))
+    return Envelope(data=out, meta=m)
 
 
 @router.get("/shipments/{shipment_id}", response_model=Envelope[ShipmentOut], tags=["shipments"])

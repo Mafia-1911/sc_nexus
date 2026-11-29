@@ -237,6 +237,7 @@ def lines(session: Session, scenario_id: UUID | None) -> list[LineOut]:
             rate=float(p.explanation["rate"]),
             alarm_now=bool(p.explanation["alarm_now"]),
             alarms=int(p.explanation["alarms"]),
+            next10=p.explanation.get("next10"),
         )
         for p, fac, org in rows
     ]

@@ -1,4 +1,22 @@
-# STATUS (updated 2026-11-29)
+# STATUS (updated 2026-11-30)
+
+Feature pass, part 2 (2026-11-30; A-153, A-154):
+- **Next 10 lots (F-6, C5):** Quality Lab shows, for the selected line, how many of its next 10
+  lots will fail AQL (distribution, 80 % band, P(at least one)), from the beta-binomial model by
+  Monte Carlo, precomputed at refresh. Backtest (46 lines, ≈ 7 lots each): error 0.25 lots vs
+  0.52 for the base rate; the band held 100 % (wider than needed, said on the page).
+- **Carbon statement (F-5, Nexus):** `/track/<token>/carbon` (linked from Shipments and the
+  buyer's tracking page): CO2e per leg with the DESNZ row, distance basis (stored sea lane,
+  searoute sea route, or straight line × 1.3 estimate) and what is not included; prints as a PDF
+  on light paper. Example: Chattogram → Port Klang → Los Angeles, 3.26 t CO2e per TEU, 99 % at
+  sea. API `GET /api/v1/shipments/{id}/carbon`.
+- **Fix (A-154):** the Quality Lab lot board is keyboard-reachable (axe serious, never caught
+  because the a11y spec only saw the empty real-data page).
+- **Checks:** ruff, format, mypy, import contracts; tsc, ESLint; pytest; 29 browser tests (5
+  features + scenario a11y, 11 pages × 2 themes) on a production build. The dark Control Tower
+  a11y check failed once on the first run and passed on rerun (map timing; page unchanged).
+- **Still not done:** money-at-stake counter (CPA demurrage schedule to verify), Telegram alerts
+  (needs the user's OK: bot token, new table), satellite panel, GNN / RL experiments, Bangla.
 
 Feature pass (2026-11-29; A-148…A-152; ideas from `docs/proposals/2026-11-18-gap-analysis-and-features.md`):
 - **Routes react to disruptions (G-1, C3-AC05, A-148):** open stoppage events hold plan legs at

@@ -9,7 +9,7 @@ from uuid import uuid4
 import numpy as np
 from cportal_c5.gallery import overlay
 from cportal_c5.impact import options
-from cportal_c5.risk import Lot, RiskModel, evaluate, spc
+from cportal_c5.risk import Lot, RiskModel, evaluate, next_lots, spc
 from cportal_c5.vision import Features, FewShot, image_score, mutual_scores
 
 
@@ -80,6 +80,26 @@ def test_risk_rises_on_a_drifting_line_and_spc_alarms() -> None:
     assert charts[drifting[0].line_key]["alarms"] > 0
     report = evaluate(stable + drifting, test_days=20)
     assert report["n_test"] > 0 and 0 <= report["brier"] <= 1 and "reliability" in report
+
+
+def test_next_lots_forecast_is_a_distribution_and_follows_the_line() -> None:
+    """F-6: the drifting line expects more failing lots than the stable one; the distribution
+    sums to 1, the band brackets the mean, and the backtest reports against the base rate."""
+    stable, drifting = _lots(False, 1), _lots(True, 2)
+    model = RiskModel(stable + drifting)
+    at = drifting[-1].produced_at + timedelta(hours=1)
+    calm = next_lots(model, stable[0].line_key, stable[0].facility_id, "garments", at, 125, 7)
+    hot = next_lots(model, drifting[0].line_key, drifting[0].facility_id, "garments", at, 125, 7)
+    for f in (calm, hot):
+        assert len(f["distribution"]) == 11 and abs(sum(f["distribution"]) - 1) < 1e-3
+        assert f["band_80"][0] <= f["expected_failures"] <= f["band_80"][1] + 1
+        assert 0 <= f["p_any"] <= 1
+    assert hot["expected_failures"] > 2 * calm["expected_failures"]
+    again = next_lots(model, stable[0].line_key, stable[0].facility_id, "garments", at, 125, 7)
+    assert again == calm  # seeded per line: the stored forecast is reproducible
+    bt = evaluate(stable + drifting, test_days=20)["next10"]
+    assert bt["lines"] == 2 and bt["mae"] >= 0 and 0 <= bt["coverage_80"] <= 1
+    assert {"mae_base_rate", "coverage_80_base_rate", "mean_lots"} <= bt.keys()
 
 
 def test_failed_garment_lot_gets_costed_options() -> None:

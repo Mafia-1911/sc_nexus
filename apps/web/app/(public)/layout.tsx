@@ -14,7 +14,9 @@ async function Brand() {
 export default function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="relative min-h-screen bg-bg text-text">
-      <OceanBackdrop />
+      <div className="print:hidden">
+        <OceanBackdrop />
+      </div>
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
         <Link href="/welcome" className="flex items-center gap-2 font-semibold text-primary">
           <Waves className="h-5 w-5" aria-hidden />
@@ -22,7 +24,7 @@ export default function PublicLayout({ children }: Readonly<{ children: React.Re
             <Brand />
           </Suspense>
         </Link>
-        <nav className="flex items-center gap-2 text-sm">
+        <nav className="flex items-center gap-2 text-sm print:hidden">
           <Link href="/login" className="rounded-[var(--radius-control)] px-3 py-1.5 text-muted hover:text-text">
             Log in
           </Link>

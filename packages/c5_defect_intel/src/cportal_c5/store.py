@@ -184,6 +184,8 @@ def save_risk(session: Session, scenario_id: UUID, lots: list[Any]) -> dict[str,
                 "facility_id": str(lot.facility_id), "line": lot.line, "industry": lot.industry,
                 "rate": round(a / (a + b), 5), "next_plan": {"n": lot.n, "accept": lot.accept},
                 "alarm_now": chart["alarm_now"], "alarms": chart["alarms"],
+                "next10": risk.next_lots(model, key, lot.facility_id, lot.industry,
+                                         now + timedelta(hours=1), lot.n, lot.accept),
             })
         )  # fmt: skip
     session.execute(insert(Prediction), rows)

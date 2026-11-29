@@ -826,6 +826,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shipments/{shipment_id}/carbon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Shipment Carbon
+         * @description F-5 carbon statement: CO2e per leg (distance × cargo mass × DESNZ factor), with what is
+         *     left out. The shipment is fictional; the distances and factors are real sources.
+         */
+        get: operations["get_shipment_carbon_api_v1_shipments__shipment_id__carbon_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ships": {
         parameters: {
             query?: never;
@@ -1362,6 +1383,91 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** CarbonFactorOut */
+        CarbonFactorOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note?: string | null;
+            /** Scope */
+            scope: string;
+            /** Source */
+            source: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
+            /** Year */
+            year: number;
+        };
+        /** CarbonLegOut */
+        CarbonLegOut: {
+            /** Co2E Kg */
+            co2e_kg: number;
+            /** Distance Basis */
+            distance_basis: string;
+            /** Distance Estimate */
+            distance_estimate: boolean;
+            factor: components["schemas"]["CarbonFactorOut"];
+            /** From Locode */
+            from_locode: string | null;
+            /** From Name */
+            from_name: string;
+            /** Km */
+            km: number;
+            /** Mode */
+            mode: string;
+            /** Seq */
+            seq: number;
+            /** Tkm */
+            tkm: number;
+            /** To Locode */
+            to_locode: string | null;
+            /** To Name */
+            to_name: string;
+            /** Tonnes */
+            tonnes: number;
+        };
+        /** CarbonOut */
+        CarbonOut: {
+            /** By Mode */
+            by_mode: {
+                [key: string]: number;
+            };
+            /** Cargo Profile */
+            cargo_profile: string;
+            /** Co2E Kg */
+            co2e_kg: number;
+            /** Excluded */
+            excluded: string[];
+            /** G Per Tkm */
+            g_per_tkm: number;
+            /** Kg Per Teu */
+            kg_per_teu: number;
+            /** Legs */
+            legs: components["schemas"]["CarbonLegOut"][];
+            /** Method */
+            method: string;
+            /** Reference */
+            reference: string;
+            /**
+             * Shipment Id
+             * Format: uuid
+             */
+            shipment_id: string;
+            /** Sources */
+            sources: string[];
+            /** Teu */
+            teu: number;
+            /** Teu Basis */
+            teu_basis: string;
+            /** Tkm */
+            tkm: number;
+            /** Tonnes */
+            tonnes: number;
+        };
         /** CellOut */
         CellOut: {
             /** Additional Pct */
@@ -1621,6 +1727,11 @@ export interface components {
         /** Envelope[BriefOut] */
         Envelope_BriefOut_: {
             data: components["schemas"]["BriefOut"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** Envelope[CarbonOut] */
+        Envelope_CarbonOut_: {
+            data: components["schemas"]["CarbonOut"];
             meta: components["schemas"]["Meta"];
         };
         /** Envelope[CriticalOut] */
@@ -2283,6 +2394,7 @@ export interface components {
             industry: string;
             /** Line */
             line: string;
+            next10?: components["schemas"]["NextLotsOut"] | null;
             /** P Fail Next */
             p_fail_next: number;
             /** Rate */
@@ -2691,6 +2803,26 @@ export interface components {
             title: string;
             /** Url */
             url: string | null;
+        };
+        /**
+         * NextLotsOut
+         * @description F-6: failing lots among the line's next `lots` lots on its current sampling plan.
+         */
+        NextLotsOut: {
+            /** Accept */
+            accept: number;
+            /** Band 80 */
+            band_80: number[];
+            /** Distribution */
+            distribution: number[];
+            /** Expected Failures */
+            expected_failures: number;
+            /** Lots */
+            lots: number;
+            /** P Any */
+            p_any: number;
+            /** Sample Size */
+            sample_size: number;
         };
         /** NodeDetailOut */
         NodeDetailOut: {
@@ -5507,6 +5639,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_ShipmentOut_"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_shipment_carbon_api_v1_shipments__shipment_id__carbon_get: {
+        parameters: {
+            query?: {
+                /** @description Scenario key for synthetic rows; omit for real data only */
+                scenario?: string | null;
+                /** @description Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD */
+                day?: string | null;
+            };
+            header?: never;
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_CarbonOut_"];
                 };
             };
             /** @description Not Found */

@@ -95,6 +95,7 @@ Baseline scenario, world 0.3.0: 1,021 finished-goods lots on 46 lines over 60 da
 | Model recall inside lots | 76 % of the truly defective sampled items were flagged | — |
 | **Escapes** (assistive cost) | 8.1 % of garment lots were accepted although perfect detection would have failed them | reported honestly |
 | Lot risk, last 20 days (327 lots, 21 failures) | Brier 0.046 vs 0.057 for the base rate (−20 %); reliability: predicted 0.04 / observed 0.03 (n 302), 0.29 / 0.27 (n 11); sparse above 0.4 | C5-AC05 — **met** (calibrated where the data are) |
+| Next 10 lots per line (F-6, A-153): failing-lot count, Monte Carlo (line mean from its posterior, each lot's rate around it). Backtest from the start of the last 20 days, each line's next ≤ 10 lots (46 lines, ≈ 7 lots each) | Mean absolute error 0.25 lots vs 0.52 for the base rate's binomial count (−51 %); the 80 % band held the observed count on 100 % of lines (base rate: 94 %): **wider than it needs to be** (few failures; whole-lot bands) | kept: beats the baseline; band shown as conservative |
 | Impact | 15 failed lots in the last 14 days → 15 alerts, 32 options (rework and replacement always; air and buyer notice for the order at risk); every option has cost and benefit | C5-AC06 — **met** |
 
 The escape rate is the number to watch: it falls as recall rises (more references per SKU,

@@ -47,8 +47,8 @@
   --map-land: #f3f8fa;
 }
 
-/* Dark: "Abyss" (OS setting, unless the user forced light) */
-@media (prefers-color-scheme: dark) {
+/* Dark: "Abyss" (OS setting, unless the user forced light). Screen only: print uses light. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #06131f;
@@ -90,45 +90,47 @@
   }
 }
 
-/* Explicit toggle wins both ways */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #06131f;
-  --surface: #0b1f31;
-  --surface-2: #112a40;
-  --chart-surface: #0c1f30;
-  --border: #1d3b55;
-  --border-strong: #5a7f9e;
-  --text: #e3eef4;
-  --text-muted: #93afc2;
-  --primary: #3cc4bf;
-  --on-primary: #04222a;
-  --focus: #8fe3da;
-  --info: #6fb7e9;
-  --ok: #5cc995;
-  --warn: #f2b65e;
-  --danger: #f2777a;
-  --accent-sand: #e6d3a3;
-  --series-1: #3d88e0;
-  --series-2: #e06a48;
-  --series-3: #16a89c;
-  --series-4: #c08300;
-  --series-5: #d7699a;
-  --series-6: #2f9a3a;
-  --series-7: #8e82ea;
-  /* depth ramp, dark: anchor flipped (low values near the surface, high values bright) */
-  --depth-1: #0f5d70;
-  --depth-2: #2b95a6;
-  --depth-3: #52b2bf;
-  --depth-4: #7fcbd3;
-  --depth-5: #d5eef0;
-  --on-depth-1: #e3eef4;
-  --on-depth-2: #04222a;
-  --on-depth-3: #04222a;
-  --on-depth-4: #04222a;
-  --on-depth-5: #04222a;
-  --map-water: #0b2a3f;
-  --map-land: #0a1a28;
+/* Explicit toggle wins both ways (screen only: print uses light) */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #06131f;
+    --surface: #0b1f31;
+    --surface-2: #112a40;
+    --chart-surface: #0c1f30;
+    --border: #1d3b55;
+    --border-strong: #5a7f9e;
+    --text: #e3eef4;
+    --text-muted: #93afc2;
+    --primary: #3cc4bf;
+    --on-primary: #04222a;
+    --focus: #8fe3da;
+    --info: #6fb7e9;
+    --ok: #5cc995;
+    --warn: #f2b65e;
+    --danger: #f2777a;
+    --accent-sand: #e6d3a3;
+    --series-1: #3d88e0;
+    --series-2: #e06a48;
+    --series-3: #16a89c;
+    --series-4: #c08300;
+    --series-5: #d7699a;
+    --series-6: #2f9a3a;
+    --series-7: #8e82ea;
+    /* depth ramp, dark: anchor flipped (low values near the surface, high values bright) */
+    --depth-1: #0f5d70;
+    --depth-2: #2b95a6;
+    --depth-3: #52b2bf;
+    --depth-4: #7fcbd3;
+    --depth-5: #d5eef0;
+    --on-depth-1: #e3eef4;
+    --on-depth-2: #04222a;
+    --on-depth-3: #04222a;
+    --on-depth-4: #04222a;
+    --on-depth-5: #04222a;
+    --map-water: #0b2a3f;
+    --map-land: #0a1a28;
+  }
 }
 
 @theme inline {
@@ -276,4 +278,11 @@ body {
 :root[data-theme="dark"] .maplibregl-ctrl-icon,
 :root[data-theme="dark"] .maplibregl-ctrl-attrib-button {
   filter: invert(0.9);
+}
+
+/* Printed statements (carbon passport): no backdrop, no buttons, plain paper. */
+@media print {
+  body {
+    background: #fff;
+  }
 }

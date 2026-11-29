@@ -61,3 +61,19 @@ backtest:
     - {label: "Eid al-Fitr", date: "2026-03-21", before: 3, after: 7}
     - {label: "Eid al-Adha", date: "2026-05-27", before: 3, after: 7}
     - {label: "July–August 2024 unrest", date: "2024-07-18", before: 0, after: 19}
+
+# Shipment carbon statement (F-5, A-153): per-leg tonne-km × the DESNZ 2026 freight factor
+# (DS-GEO-05). Estimates unless a source is named.
+carbon:
+  cargo_t_per_teu: 10      # cargo mass per TEU, as in c3.yaml (GLEC counts cargo, not tare); estimate
+  teu_when_unknown: 1      # shipments carry no container list yet: one TEU assumed (estimate)
+  # Straight line → travelled distance when no stored lane or sea route exists (estimate).
+  circuity: {road: 1.3, rail: 1.2, barge: 1.3, sea: 1.0, air: 1.0}
+  feeder_countries: [BD]   # sea legs touching these ports use the feeder ship class
+  factors:                 # DESNZ rows (vehicle_class, fuel), latest year in `emission_factor`
+    road:   {vehicle_class: "HGV (non-refrigerated, all diesel) / Articulated (>33t)", fuel: "Average laden"}
+    reefer: {vehicle_class: "HGV (refrigerated, all diesel) / Average refrigerated artics", fuel: "Average laden"}
+    rail:   {vehicle_class: "Rail / Freight train"}
+    barge:  {vehicle_class: "Cargo ship / Container ship / 0–999 TEU", note: "proxy: no inland-waterway factor in DESNZ"}
+    feeder: {vehicle_class: "Cargo ship / Container ship / 1000–1999 TEU", note: "Chattogram's draught limit keeps ships to feeder size (ship class is an estimate)"}
+    sea:    {vehicle_class: "Cargo ship / Container ship / Average", note: "the ship is not known: DESNZ average container ship"}

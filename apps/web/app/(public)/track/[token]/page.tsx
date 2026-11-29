@@ -1,4 +1,5 @@
 import { CheckCircle2, CircleDashed, PackageCheck } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { DataBadge } from "@/components/data-badge";
@@ -121,6 +122,11 @@ async function Tracking({ params }: { params: Params }) {
           })}
         </ol>
       </section>
+      <p className="text-center text-sm">
+        <Link href={`/track/${token}/carbon`} className="text-primary underline" data-testid="carbon-link">
+          Carbon statement for this shipment (CO2e per leg, printable)
+        </Link>
+      </p>
       <p className="text-center text-xs text-muted">Read-only link, valid for 30 days from when it was shared. Estimates refresh every 15 minutes.</p>
     </div>
   );

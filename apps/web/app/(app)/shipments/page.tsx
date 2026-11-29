@@ -49,7 +49,7 @@ async function ShipmentList() {
               <th className="px-2 py-1 font-medium">80 % window</th>
               <th className="px-2 py-1 font-medium">On time</th>
               <th className="px-2 py-1 font-medium">Main driver</th>
-              <th className="px-2 py-1 font-medium">Buyer link</th>
+              <th className="px-2 py-1 font-medium">Buyer link · carbon</th>
             </tr>
           </thead>
           <tbody>
@@ -75,6 +75,9 @@ async function ShipmentList() {
                         <CopyLink path={`/track/${link}`} />
                         <Link href={`/track/${link}`} target="_blank" className="text-xs text-primary underline" data-testid="open-track-link">
                           open
+                        </Link>
+                        <Link href={`/track/${link}/carbon`} target="_blank" className="text-xs text-primary underline" data-testid="open-carbon-link">
+                          CO2e
                         </Link>
                       </span>
                     ) : (

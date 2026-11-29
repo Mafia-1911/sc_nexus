@@ -78,15 +78,61 @@ test("Shipments: a buyer tracking link opens without an account", async ({ page,
   await buyer.close();
 });
 
+// F-6 / A-153: Quality Lab forecasts the selected line's next 10 lots, with its backtest.
+test("Quality Lab: next-10-lots forecast with backtest", async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
+  await page.context().addCookies([{ name: "scenario", value: "cyclone_supplier_delay", url: baseURL! }]);
+  await page.goto("/quality");
+  const strip = page.getByTestId("next-lots");
+  await expect(strip).toBeVisible({ timeout: 60_000 });
+  await expect(strip).toContainText("Next 10 lots");
+  await expect(strip).toContainText("Backtest");
+  await expect(strip.locator("rect")).toHaveCount(11);
+  for (const theme of ["light", "dark"] as const) {
+    await setTheme(page, theme);
+    await strip.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${SHOTS}/quality-next-lots-${theme}.png` });
+  }
+});
+
+// F-5 / A-153: the carbon statement behind the buyer link, every leg cited; prints on light paper.
+test("Shipments: carbon statement per leg, printable", async ({ page, browser, baseURL }) => {
+  test.setTimeout(120_000);
+  await page.context().addCookies([{ name: "scenario", value: "cyclone_supplier_delay", url: baseURL! }]);
+  await page.goto("/shipments");
+  const href = await page.getByTestId("open-carbon-link").first().getAttribute("href");
+  expect(href).toMatch(/^\/track\/.+\/carbon$/);
+  const buyer = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const view = await buyer.newPage();
+  await view.goto(href!);
+  await expect(view.getByTestId("carbon-page")).toBeVisible({ timeout: 60_000 });
+  await expect(view.getByTestId("carbon-total")).toContainText("CO2e");
+  await expect(view.getByTestId("carbon-legs").locator("tbody tr").first()).toContainText("DESNZ");
+  await expect(view.getByTestId("carbon-page")).toContainText("Not included");
+  for (const theme of ["light", "dark"] as const) {
+    await setTheme(view, theme);
+    await view.screenshot({ path: `${SHOTS}/carbon-statement-${theme}.png`, fullPage: true });
+  }
+  await view.emulateMedia({ media: "print" });
+  await expect(view.getByTestId("print")).toBeHidden();
+  const bg = await view.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).toBe("rgb(255, 255, 255)"); // dark theme still prints on white
+  await view.screenshot({ path: `${SHOTS}/carbon-statement-print.png`, fullPage: true });
+  await view.goto(href!.replace(/\/track\/[^/]+/, "/track/not-a-real-token"));
+  await expect(view.getByTestId("carbon-invalid")).toBeVisible();
+  await buyer.close();
+});
+
 // The new views in a scenario (the a11y spec covers the real-data pages): no serious violations.
 for (const scheme of ["light", "dark"] as const) {
-  test(`a11y ${scheme}: scenario shipments, tariffs and a buyer link`, async ({ page, baseURL }) => {
+  test(`a11y ${scheme}: scenario shipments, tariffs, quality and buyer links`, async ({ page, baseURL }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ colorScheme: scheme });
     await page.context().addCookies([{ name: "scenario", value: "cyclone_supplier_delay", url: baseURL! }]);
     await page.goto("/shipments");
     const href = await page.getByTestId("open-track-link").first().getAttribute("href");
-    for (const path of ["/shipments", "/tariffs", href!]) {
+    const carbon = await page.getByTestId("open-carbon-link").first().getAttribute("href");
+    for (const path of ["/shipments", "/tariffs", "/quality", href!, carbon!]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();

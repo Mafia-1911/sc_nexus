@@ -342,7 +342,7 @@ export function QualityLab({
           ))}
           {card ? (
             <span className="ml-auto text-xs text-muted" data-testid="model-card">
-              {String(card.method ?? "").replace(/_/g, " ")} · AUROC {fmt(m.image_auroc, 3)} · recall {fmt((m.recall_at_fpr ?? 0) * 100)} % at the 5 % FPR threshold · {card.licence}
+              {String(card.method ?? "").replace(/_/g, " ")} · AUROC {fmt(m.image_auroc, 3)} · recall {fmt((m.recall_at_fpr ?? 0) * 100)} % · false alarms {m.fpr_on_test_normals != null ? `${fmt(Number(m.fpr_on_test_normals) * 100)} %` : "—"} on test normals (threshold set for 5 % on 30 training normals) · {card.licence}
               {card.licence?.includes("NC") ? <Badge tone="warn" className="ml-1">non-commercial</Badge> : null}
             </span>
           ) : null}

@@ -18,6 +18,8 @@ INDICATORS = {
     "IS.SHP.GOOD.TU": "Container port traffic (TEU: 20 foot equivalent units)",
     "IS.SHP.GCNW.XQ": "Liner shipping connectivity index (maximum value in 2023 = 100)",
     "TX.VAL.MRCH.CD.WT": "Merchandise exports (current US$)",
+    # C3 converts USD tariffs and costs with the latest annual average (G-3, A-149).
+    "PA.NUS.FCRF": "Official exchange rate (LCU per US$, period average)",
 }
 
 
@@ -44,7 +46,7 @@ class WorldBank(Connector):
                 sample=True,
                 records="1[]",
                 params={"format": "json", "source": 2, "date": "2007:2026", "per_page": 1000},
-                note="five WDI indicators for Bangladesh, 2007-2026 (multi-indicator: source=2)",
+                note="six WDI indicators for Bangladesh, 2007-2026 (multi-indicator: source=2)",
             )
         )
         ctx.http(

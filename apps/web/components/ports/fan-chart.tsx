@@ -6,7 +6,7 @@ type Point = [string, number];
 type Fan = [string, number, number, number];
 
 /** Anchorage queue: 60 days of history, the P10–P90 fan and P50 ahead; in replay, what happened. */
-export function FanChart({ history, forecast, actual }: { history: Point[]; forecast: Fan[]; actual: Map<string, number> }) {
+export function FanChart({ history, forecast, actual, coverage }: { history: Point[]; forecast: Fan[]; actual: Map<string, number>; coverage?: number | null }) {
   const w = 640;
   const h = 220;
   const pad = { l: 36, r: 12, t: 12, b: 28 };
@@ -53,7 +53,7 @@ export function FanChart({ history, forecast, actual }: { history: Point[]; fore
       <figcaption className="mt-1 flex flex-wrap gap-3 text-[11px] text-muted">
         <span className="flex items-center gap-1"><span className="h-0.5 w-4 bg-[var(--text-muted)]" />history</span>
         <span className="flex items-center gap-1"><span className="h-0.5 w-4 border-t-2 border-dashed border-[var(--series-1)]" />forecast P50</span>
-        <span className="flex items-center gap-1"><span className="h-2 w-4 bg-[var(--series-1)] opacity-30" />P10–P90</span>
+        <span className="flex items-center gap-1"><span className="h-2 w-4 bg-[var(--series-1)] opacity-30" />P10–P90{coverage != null ? ` (nominal 80 %; held ${Math.round(coverage * 100)} % on the test window)` : ""}</span>
         {happened.length ? <span className="flex items-center gap-1"><span className="h-0.5 w-4 bg-[var(--text)]" />what happened (replay)</span> : null}
       </figcaption>
     </figure>

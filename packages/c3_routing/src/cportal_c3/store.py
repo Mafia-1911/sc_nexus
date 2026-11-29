@@ -8,7 +8,14 @@ from typing import Any
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from cportal_core.ids import location_id
-from cportal_core.models import EmissionFactor, Location, RoadEdge, RouteOption, RouteRequest
+from cportal_core.models import (
+    CountryIndicator,
+    EmissionFactor,
+    Location,
+    RoadEdge,
+    RouteOption,
+    RouteRequest,
+)
 from geoalchemy2.shape import from_shape, to_shape
 from shapely.geometry import LineString, MultiLineString
 from sqlalchemy import delete, func, insert, select
@@ -195,3 +202,20 @@ def _location(session: Session, place: str, places: dict[str, dict[str, Any]]) -
         )
         session.flush()
     return loc
+
+
+def fx_rate(session: Session) -> tuple[float, str] | None:
+    """BDT per USD: the World Bank's latest annual average (WDI PA.NUS.FCRF, DS-TRADE-03), G-3."""
+    row = session.execute(
+        select(CountryIndicator.value, CountryIndicator.year)
+        .where(
+            CountryIndicator.country_iso3 == "BGD",
+            CountryIndicator.indicator_code == "PA.NUS.FCRF",
+            CountryIndicator.value.is_not(None),
+        )
+        .order_by(CountryIndicator.year.desc())
+        .limit(1)
+    ).first()
+    if row is None or row[0] is None:
+        return None
+    return float(row[0]), f"{row[1]} average, World Bank WDI PA.NUS.FCRF (DS-TRADE-03)"

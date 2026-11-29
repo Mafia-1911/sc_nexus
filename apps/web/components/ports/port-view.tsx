@@ -166,7 +166,7 @@ export function PortView({ locode, initial, actual }: { locode: string; initial:
       </div>
       <Card data-testid="queue-fan">
         <CardHeader title="Outer anchorage queue" subtitle="Vessels per day (GFW presence) and the 14-day forecast with its 80 % band" />
-        <FanChart history={snap.forecast.history as [string, number][]} forecast={snap.forecast.forecast as [string, number, number, number][]} actual={actualMap} />
+        <FanChart history={snap.forecast.history as [string, number][]} forecast={snap.forecast.forecast as [string, number, number, number][]} actual={actualMap} coverage={num(metrics, "c4-queue-lgbm", "lightgbm", "coverage_80")} />
       </Card>
       <Card>
         <CardHeader

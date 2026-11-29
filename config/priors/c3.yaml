@@ -29,7 +29,7 @@ disruptions:
     default: [transfer, road, rail, barge]
   alternative_ports: {BDCGP: BDMGL, BDMGL: BDCGP}
 
-fx_bdt_per_usd: 122   # estimate (fx_rate table is empty); used only to convert USD tariffs
+fx_bdt_per_usd: 122   # fallback only: C3 uses the World Bank annual average when loaded (G-3, A-149)
 cargo_t_per_teu: 10   # cargo mass for CO2e (GLEC counts cargo, not tare); estimate
 
 road:

@@ -20,6 +20,9 @@ NOTES = [
     "adjusts only legs that start in the next few hours.",
     "Rail and barge timetables are synthetic, calibrated to 2025 press reports.",
     "Tariffs cite press sources of mixed dates; dwell times are estimates until C4.",
+    "Truck speed level is uncertain (G-2): OpenRouteService drives the same roads 1.64x faster "
+    "(Chattogram-Gazipur 3.7 h free flow vs 6.2 h here); not applied until a dated Bangladesh "
+    "truck time confirms it (A-075).",
 ]
 _lock = threading.Lock()
 _cache: dict[str, Any] = {}
@@ -53,6 +56,9 @@ def optimize(
     Open stoppage events in the scope (real, or `scenario_id`'s world) hold legs (A-148);
     `now` is the scope's clock (a scenario's start), the default departure."""
     priors = load_priors()
+    fx = store.fx_rate(session)
+    if fx is not None:  # the World Bank's latest annual average replaces the 122 estimate (G-3)
+        priors = Priors({**priors.raw, "fx_bdt_per_usd": round(fx[0], 2)})
     for key in (body.origin, body.dest):
         if key not in priors.places:
             raise KeyError(f"unknown place {key!r}; known: {', '.join(priors.places)}")
@@ -96,6 +102,8 @@ def optimize(
         notes=[
             *NOTES,
             *([note] if (note := priors.ban_note()) else []),
+            f"Exchange rate {float(priors['fx_bdt_per_usd']):.2f} BDT per USD: "
+            + (fx[1] if fx else "estimate (no World Bank value loaded)"),
             *(
                 [
                     f"Live traffic: road legs in the next {LIVE_WINDOW.seconds // 3600} h take "

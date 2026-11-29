@@ -4561,9 +4561,30 @@
             "title": "Departures",
             "type": "array"
           },
+          "disruption_delay_p50_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "P50 hours added by open disruptions (with minus without)",
+            "title": "Disruption Delay P50 H"
+          },
           "explanation": {
             "title": "Explanation",
             "type": "string"
+          },
+          "holds": {
+            "description": "Per event: share of runs held, hold P50/P90 hours",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Holds",
+            "type": "array"
           },
           "km": {
             "title": "Km",
@@ -5333,6 +5354,18 @@
       },
       "RouteResult": {
         "properties": {
+          "alternative_origin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other gateway to compare when the origin port is stopped",
+            "title": "Alternative Origin"
+          },
           "cargo_profile": {
             "title": "Cargo Profile",
             "type": "string"
@@ -5357,6 +5390,15 @@
           "dest": {
             "title": "Dest",
             "type": "string"
+          },
+          "disruptions": {
+            "description": "Open stoppage events at the planner's places (A-148)",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Disruptions",
+            "type": "array"
           },
           "model_version": {
             "title": "Model Version",
@@ -5394,6 +5436,17 @@
               }
             ],
             "title": "Request Id"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
           }
         },
         "required": [
@@ -7788,7 +7841,7 @@
     },
     "/api/v1/live": {
       "get": {
-        "description": "The same positions message as `/ws/live`, once: for hosts without WebSockets to the\nbrowser (the deployed site polls it through its own server, A-117).",
+        "description": "Current positions snapshot for hosts without WebSockets.",
         "operationId": "live_snapshot_api_v1_live_get",
         "parameters": [
           {
@@ -9546,7 +9599,47 @@
     },
     "/api/v1/routes/optimize": {
       "post": {
+        "description": "Plans in the scope's world (A-148): real events for real data, a scenario's own events\n(and its clock as the default departure) in a scenario.",
         "operationId": "optimize_api_v1_routes_optimize_post",
+        "parameters": [
+          {
+            "description": "Scenario key for synthetic rows; omit for real data only",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "baseline",
+              "description": "Scenario key for synthetic rows; omit for real data only",
+              "title": "Scenario"
+            }
+          },
+          {
+            "description": "Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD",
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD",
+              "title": "Day"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {

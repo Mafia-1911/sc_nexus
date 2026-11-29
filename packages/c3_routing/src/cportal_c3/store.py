@@ -107,19 +107,26 @@ def factors(session: Session, priors: Priors | None = None) -> dict[str, dict[st
 
 
 def save(
-    session: Session, req: Request, plans: list[Plan], sweeps: dict[str, Any], priors: Priors
+    session: Session,
+    req: Request,
+    plans: list[Plan],
+    sweeps: dict[str, Any],
+    priors: Priors,
+    scenario_id: UUID | None = None,
 ) -> UUID:
     places = priors.places
     request_id = uuid5(
         NS,
         f"request:{req.origin}:{req.dest}:{req.depart.isoformat()}:{datetime.now(UTC).isoformat()}",
     )
-    lineage = {
+    lineage: dict[str, Any] = {
         "source_id": "c3",
         "data_mode": "replay",
         "is_synthetic": False,
         "generator_version": MODEL_VERSION,
     }
+    if scenario_id is not None:  # planned in a scenario's world, with its events (A-148)
+        lineage.update(data_mode="synthetic", is_synthetic=True, scenario_id=scenario_id)
     session.add(
         RouteRequest(
             id=request_id,

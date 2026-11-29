@@ -6,6 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import { optimize } from "@/app/(app)/routes/actions";
 import { loadRates } from "@/app/(app)/tariffs/actions";
 import { type BorderDuty, BorderDutyCard, legDirection } from "@/components/routes/border-duty";
+import { DisruptionsCard } from "@/components/routes/disruptions-card";
 import { ParetoChart } from "@/components/routes/pareto-chart";
 import { RouteMap } from "@/components/routes/route-map";
 import { Badge } from "@/components/ui/badge";
@@ -76,22 +77,24 @@ export function Planner({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const run = () =>
+  const run = (over?: Partial<typeof form>) =>
     start(async () => {
       setError(null);
+      const f = { ...form, ...over };
+      if (over) setForm(f);
       const out = await optimize({
-        origin: form.origin,
-        dest: form.dest,
-        qty_teu: form.qty_teu,
-        cargo_profile: form.reefer ? "REEFER_2_8C" : "DRY_CONTAINER",
-        deadline: new Date(form.deadline).toISOString(),
+        origin: f.origin,
+        dest: f.dest,
+        qty_teu: f.qty_teu,
+        cargo_profile: f.reefer ? "REEFER_2_8C" : "DRY_CONTAINER",
+        deadline: new Date(f.deadline).toISOString(),
       });
       if (out.data) {
         setResult(out.data);
         setSelected(0);
       } else setError(out.error ?? "Planning failed.");
       // Tariffs (T3): the border this leg leads to, for the chosen cargo.
-      const product = cargo.find((c) => c.hs6 === form.hs6);
+      const product = cargo.find((c) => c.hs6 === f.hs6);
       if (!product || !direction) return setBorder(null);
       if (direction === "import") return setBorder({ direction, hs6: product.hs6, product: product.name });
       const rates = await loadRates([product.hs6], [form.market], ["BGD", "VNM", "KHM"]);
@@ -176,7 +179,7 @@ export function Planner({
             <input type="checkbox" checked={form.reefer} onChange={(e) => setForm({ ...form, reefer: e.target.checked })} />
             Cold chain (reefer)
           </label>
-          <button type="button" onClick={run} disabled={pending} className="inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] bg-primary px-3 py-2 text-sm font-medium text-on-primary disabled:opacity-60" data-testid="plan-route">
+          <button type="button" onClick={() => run()} disabled={pending} className="inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] bg-primary px-3 py-2 text-sm font-medium text-on-primary disabled:opacity-60" data-testid="plan-route">
             <Route className="size-4" aria-hidden />
             {pending ? "Planning…" : "Plan routes"}
           </button>
@@ -189,6 +192,7 @@ export function Planner({
       </Card>
       {result && plan ? (
         <>
+          <DisruptionsCard result={result} places={places} pending={pending} onReplan={(origin) => run({ origin })} />
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
             <Card className="xl:col-span-2" data-testid="pareto">
               <CardHeader title="Trade-offs" subtitle="Fast, cheap or green: the non-dominated plans first" />
@@ -219,6 +223,11 @@ export function Planner({
                   <span>arrive {dhakaTime(p.arrival_p50)}</span>
                   <OnTime p={p.on_time_prob} />
                 </div>
+                {(p.disruption_delay_p50_h ?? 0) >= 1 ? (
+                  <p className="text-xs font-medium text-warn" data-testid="disruption-delay">
+                    +{fmt(p.disruption_delay_p50_h, 0)} h from disruptions (P50, against the same plan without them)
+                  </p>
+                ) : null}
                 <p className="text-xs text-muted">{p.explanation}</p>
               </button>
             ))}

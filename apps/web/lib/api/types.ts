@@ -259,8 +259,7 @@ export interface paths {
         };
         /**
          * Live Snapshot
-         * @description The same positions message as `/ws/live`, once: for hosts without WebSockets to the
-         *     browser (the deployed site polls it through its own server, A-117).
+         * @description Current positions snapshot for hosts without WebSockets.
          */
         get: operations["live_snapshot_api_v1_live_get"];
         put?: never;
@@ -690,7 +689,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Optimize */
+        /**
+         * Optimize
+         * @description Plans in the scope's world (A-148): real events for real data, a scenario's own events
+         *     (and its clock as the default departure) in a scenario.
+         */
         post: operations["optimize_api_v1_routes_optimize_post"];
         delete?: never;
         options?: never;
@@ -2756,8 +2759,20 @@ export interface components {
             departures: {
                 [key: string]: unknown;
             }[];
+            /**
+             * Disruption Delay P50 H
+             * @description P50 hours added by open disruptions (with minus without)
+             */
+            disruption_delay_p50_h?: number | null;
             /** Explanation */
             explanation: string;
+            /**
+             * Holds
+             * @description Per event: share of runs held, hold P50/P90 hours
+             */
+            holds?: {
+                [key: string]: unknown;
+            }[];
             /** Km */
             km: number;
             /** Legs */
@@ -3035,6 +3050,11 @@ export interface components {
         };
         /** RouteResult */
         RouteResult: {
+            /**
+             * Alternative Origin
+             * @description The other gateway to compare when the origin port is stopped
+             */
+            alternative_origin?: string | null;
             /** Cargo Profile */
             cargo_profile: string;
             /** Deadline */
@@ -3046,6 +3066,13 @@ export interface components {
             depart: string;
             /** Dest */
             dest: string;
+            /**
+             * Disruptions
+             * @description Open stoppage events at the planner's places (A-148)
+             */
+            disruptions?: {
+                [key: string]: unknown;
+            }[];
             /** Model Version */
             model_version: string;
             /** Notes */
@@ -3058,6 +3085,8 @@ export interface components {
             qty_teu: number;
             /** Request Id */
             request_id?: string | null;
+            /** Scenario */
+            scenario?: string | null;
         };
         /** ScenarioOut */
         ScenarioOut: {
@@ -5002,7 +5031,12 @@ export interface operations {
     };
     optimize_api_v1_routes_optimize_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Scenario key for synthetic rows; omit for real data only */
+                scenario?: string | null;
+                /** @description Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD */
+                day?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;

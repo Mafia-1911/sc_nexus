@@ -5,10 +5,11 @@ from __future__ import annotations
 import threading
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from cportal_c3 import MODEL_VERSION, store
+from cportal_c3 import MODEL_VERSION, disruptions, store
 from cportal_c3.network import RoadNet
 from cportal_c3.plan import Plan, Planner, Request
 from cportal_c3.priors import Priors, load_priors
@@ -39,10 +40,18 @@ LIVE_WINDOW = timedelta(hours=3)
 
 
 def optimize(
-    session: Session, body: RouteIn, save: bool = True, live_factor: float | None = None
+    session: Session,
+    body: RouteIn,
+    save: bool = True,
+    live_factor: float | None = None,
+    scenario_id: UUID | None = None,
+    scenario: str | None = None,
+    now: datetime | None = None,
 ) -> RouteResult:
     """Pareto route plans. `live_factor` (Mapbox live / typical time on the corridor, A-123)
-    scales road legs that start within the next `LIVE_WINDOW`; later legs use the hour model."""
+    scales road legs that start within the next `LIVE_WINDOW`; later legs use the hour model.
+    Open stoppage events in the scope (real, or `scenario_id`'s world) hold legs (A-148);
+    `now` is the scope's clock (a scenario's start), the default departure."""
     priors = load_priors()
     for key in (body.origin, body.dest):
         if key not in priors.places:
@@ -52,7 +61,11 @@ def optimize(
     net = network(session, priors)
     if net.graph.number_of_nodes() == 0:
         raise LookupError("the road network is empty: run `uv run c3 build-graph`")
-    depart = (body.depart or datetime.now(UTC)).astimezone(UTC).replace(second=0, microsecond=0)
+    depart = (body.depart or now or datetime.now(UTC)).astimezone(UTC)
+    depart = depart.replace(second=0, microsecond=0)
+    cfg = dict(priors.raw.get("disruptions", {}))
+    horizon = timedelta(days=int(cfg.get("horizon_days", 10)))
+    blocks = disruptions.load(session, scenario_id, priors.places, cfg, (depart, depart + horizon))
     req = Request(
         origin=body.origin,
         dest=body.dest,
@@ -63,6 +76,7 @@ def optimize(
         max_transit_h=body.max_transit_h,
         live_factor=live_factor,
         live_until=datetime.now(UTC) + LIVE_WINDOW if live_factor else None,
+        blocks=tuple(blocks),
     )
     planner = Planner(net, priors, store.factors(session, priors))
     plans = planner.evaluate(req)[:6]
@@ -76,6 +90,9 @@ def optimize(
         cargo_profile=body.cargo_profile,
         plans=[_out(p, req, priors, sweeps.get(p.name, [])) for p in plans],
         model_version=MODEL_VERSION,
+        scenario=scenario,
+        disruptions=[b.out() for b in blocks],
+        alternative_origin=disruptions.alternative_origin(req.origin, blocks, cfg),
         notes=[
             *NOTES,
             *([note] if (note := priors.ban_note()) else []),
@@ -91,7 +108,7 @@ def optimize(
         ],
     )
     if save:
-        result.request_id = str(store.save(session, req, plans, sweeps, priors))
+        result.request_id = str(store.save(session, req, plans, sweeps, priors, scenario_id))
     return result
 
 
@@ -125,4 +142,6 @@ def _out(p: Plan, req: Request, priors: Priors, sweep: list[dict[str, Any]]) -> 
             for leg in p.legs
         ],
         departures=sweep,
+        disruption_delay_p50_h=round(p50 - p.clear_p50, 1) if p.clear_p50 is not None else None,
+        holds=p.hold_summary(),
     )

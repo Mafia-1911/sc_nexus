@@ -212,3 +212,60 @@ def test_live_traffic_scales_only_legs_that_start_soon() -> None:
     assert round(planner.simulate(plan, t0, 1, 1, plain)[0], 3) == 4.0
     # First leg starts at t0 (inside the window): 3 h; the second at t0 + 3 h (outside): 2 h.
     assert round(planner.simulate(plan, t0, 1, 1, live)[0], 3) == 5.0
+
+
+# --- disruption-aware plans (G-1, C3-AC05, A-148) ---------------------------------------------
+
+
+def _block(kind: str, modes: tuple[str, ...], prob: float = 1.0, hours: float = 48) -> object:
+    from cportal_c3.disruptions import Block
+
+    start = datetime(2026, 10, 27, 20, tzinfo=UTC)  # before the gate stay ends
+    return Block(f"{kind} test", "BDCGP", kind, start, hours, hours * 1.5, prob, modes)
+
+
+def test_a_strike_holds_trucks_but_not_trains(planner: Planner) -> None:
+    strike = _block("LABOR_STRIKE_BLOCKADE", ("road",))
+    plans = {p.name: p for p in planner.evaluate(_req(hour=18, blocks=(strike,)), n=300)}
+    road = plans["fastest road"]
+    rail = next(p for name, p in plans.items() if name.startswith("rail"))
+    assert road.clear_p50 is not None and road.quantile(0.5) - road.clear_p50 > 12
+    assert rail.clear_p50 is None  # the train leaves the port: the strike stops only trucks
+    assert "Held by LABOR_STRIKE_BLOCKADE test" in road.explanation
+
+
+def test_a_port_closure_holds_every_mode_and_scales_with_confidence(planner: Planner) -> None:
+    sure = planner.evaluate(
+        _req(hour=18, blocks=(_block("CYCLONE_STORM", ("transfer", "road", "rail", "barge")),)),
+        n=300,
+    )
+    unsure = planner.evaluate(
+        _req(
+            hour=18,
+            blocks=(_block("CYCLONE_STORM", ("transfer", "road", "rail", "barge"), prob=0.3),),
+        ),
+        n=300,
+    )
+    assert all(p.clear_p50 is not None for p in sure)
+    held = {p.name: p.hold_summary()[0]["share"] for p in sure}
+    assert min(held.values()) > 0.8  # a few gate stays end before the closure starts
+    assert max(p.hold_summary()[0]["share"] for p in unsure) < 0.4
+
+
+def test_an_event_that_ended_before_departure_changes_nothing(planner: Planner) -> None:
+    from cportal_c3.disruptions import Block
+
+    old = Block("old", "BDCGP", "CYCLONE_STORM", datetime(2026, 10, 1, tzinfo=UTC), 24, 36, 1.0)
+    req = _req(blocks=(old,))
+    base = {p.name: p.quantile(0.5) for p in planner.evaluate(_req(), n=200)}
+    after = {p.name: p.quantile(0.5) for p in planner.evaluate(req, n=200)}
+    assert base == after
+
+
+def test_alternative_port_only_when_the_origin_is_stopped() -> None:
+    from cportal_c3.disruptions import alternative_origin
+
+    cfg = load_priors().raw["disruptions"]
+    blk = _block("CYCLONE_STORM", ("road",))
+    assert alternative_origin("BDCGP", [blk], cfg) == "BDMGL"  # type: ignore[list-item]
+    assert alternative_origin("BDCGP", [], cfg) is None

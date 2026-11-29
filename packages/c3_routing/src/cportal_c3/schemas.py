@@ -47,6 +47,12 @@ class PlanOut(BaseModel):
     explanation: str
     legs: list[LegOut]
     departures: list[dict[str, Any]]
+    disruption_delay_p50_h: float | None = Field(
+        default=None, description="P50 hours added by open disruptions (with minus without)"
+    )
+    holds: list[dict[str, Any]] = Field(
+        default_factory=list, description="Per event: share of runs held, hold P50/P90 hours"
+    )
 
 
 class RouteResult(BaseModel):
@@ -60,3 +66,10 @@ class RouteResult(BaseModel):
     plans: list[PlanOut]
     model_version: str
     notes: list[str]
+    scenario: str | None = None
+    disruptions: list[dict[str, Any]] = Field(
+        default_factory=list, description="Open stoppage events at the planner's places (A-148)"
+    )
+    alternative_origin: str | None = Field(
+        default=None, description="The other gateway to compare when the origin port is stopped"
+    )

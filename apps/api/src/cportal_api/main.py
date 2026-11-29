@@ -1,4 +1,3 @@
-
 """FastAPI app: `/api/v1` REST, `/ws/live`, `/health`.
 
 Run: `uv run uvicorn cportal_api.main:app --reload`.
@@ -44,7 +43,6 @@ from cportal_api.routers import (
     traffic,
 )
 from cportal_api.schemas import BrandOut, Problem
-
 
 PROBLEM = "application/problem+json"
 
@@ -179,10 +177,7 @@ def create_app() -> FastAPI:
         request: Request,
         exc: RequestValidationError,
     ) -> JSONResponse:
-        detail = "; ".join(
-            f"{'.'.join(map(str, e['loc']))}: {e['msg']}"
-            for e in exc.errors()
-        )
+        detail = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors())
         return _problem(
             422,
             "Unprocessable Entity",
@@ -234,9 +229,7 @@ def create_app() -> FastAPI:
     ) -> None:
         """Vessel positions pushed when the replay clock moves."""
         await ws.accept()
-        await ws.send_text(
-            json.dumps({"type": "hello", "brand": brand_name()})
-        )
+        await ws.send_text(json.dumps({"type": "hello", "brand": brand_name()}))
 
         last_ts: str | None = None
 
@@ -252,9 +245,7 @@ def create_app() -> FastAPI:
 
                 if payload["ts"] != last_ts:
                     last_ts = payload["ts"]
-                    await ws.send_text(
-                        json.dumps(payload, default=str)
-                    )
+                    await ws.send_text(json.dumps(payload, default=str))
 
                 with suppress(TimeoutError):
                     await asyncio.wait_for(

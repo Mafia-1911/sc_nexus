@@ -12,12 +12,13 @@ from __future__ import annotations
 import itertools
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
 from cportal_core.timeutil import DHAKA
 
+from cportal_c3.disruptions import Block
 from cportal_c3.network import RoadNet, Traversal
 from cportal_c3.priors import Priors
 
@@ -69,6 +70,24 @@ class Plan:
     pareto_rank: int = 0
     departures: list[dict[str, Any]] = field(default_factory=list)
     explanation: str = ""
+    # Disruptions (A-148): hours held per sample by each event, and P50 without any event.
+    holds: dict[str, list[float]] = field(default_factory=dict)
+    clear_p50: float | None = None
+
+    def hold_summary(self) -> list[dict[str, Any]]:
+        out = []
+        for label, hours in self.holds.items():
+            hit = [h for h in hours if h > 0]
+            if not hit:
+                continue
+            hit.sort()
+            out.append({
+                "label": label,
+                "share": round(len(hit) / len(hours), 3),
+                "hold_p50_h": round(hit[len(hit) // 2], 1),
+                "hold_p90_h": round(hit[min(len(hit) - 1, int(0.9 * len(hit)))], 1),
+            })  # fmt: skip
+        return sorted(out, key=lambda d: -d["hold_p50_h"] * d["share"])
 
     @property
     def modes(self) -> list[str]:
@@ -104,6 +123,8 @@ class Request:
     # modelled time (Mapbox live / typical duration on the corridor); later legs keep the model.
     live_factor: float | None = None
     live_until: datetime | None = None
+    # Open stoppage events at the plan's places (A-148, `disruptions.load`).
+    blocks: tuple[Block, ...] = ()
 
 
 class Planner:
@@ -225,18 +246,48 @@ class Planner:
     # --- simulation ---------------------------------------------------------------------
 
     def simulate(
-        self, plan: Plan, depart: datetime, n: int, seed: int, req: Request | None = None
+        self,
+        plan: Plan,
+        depart: datetime,
+        n: int,
+        seed: int,
+        req: Request | None = None,
+        holds: dict[str, list[float]] | None = None,
     ) -> list[float]:
         rng = random.Random(seed)
         live = req.live_factor if req and req.live_factor and req.live_until else None
         sigma = float(self.p.road["sigma"])
+        stops = {leg.origin for leg in plan.legs}
+        blocks = [b for b in (req.blocks if req else ()) if b.place in stops]
+        draws = [b.draws(n, seed) for b in blocks]
+        if holds is not None:
+            for b in blocks:
+                holds.setdefault(b.label, [0.0] * n)
         out = []
-        for _ in range(n):
+        for i in range(n):
             clock = depart
             for leg in plan.legs:
+                active = [
+                    (b, draws[k][1][i])
+                    for k, b in enumerate(blocks)
+                    if b.place == leg.origin and leg.mode in b.modes and draws[k][0][i]
+                ]
                 if leg.mode == "transfer" and leg.dwell:
+                    start = clock
                     clock += timedelta(hours=lognormal(rng, *leg.dwell))
-                elif leg.mode == "road":
+                    for b, end in active:  # a stay that overlaps the stoppage is extended
+                        if clock > b.start and start < end:
+                            extra = end - max(start, b.start)
+                            clock += extra
+                            if holds is not None:
+                                holds[b.label][i] += extra.total_seconds() / 3600
+                    continue
+                for b, end in active:  # a leg that would leave during it waits for the end
+                    if b.start <= clock < end:
+                        if holds is not None:
+                            holds[b.label][i] += (end - clock).total_seconds() / 3600
+                        clock = end
+                if leg.mode == "road":
                     base = leg.hours_by_start[clock.astimezone(DHAKA).hour]
                     if live and req and req.live_until and clock < req.live_until:
                         base *= live
@@ -253,8 +304,13 @@ class Planner:
     def evaluate(self, req: Request, n: int | None = None, seed: int = 7) -> list[Plan]:
         n = n or int(self.p["monte_carlo"])
         plans = self.candidates(req)
+        clear = replace(req, blocks=())
         for plan in plans:
-            plan.samples = self.simulate(plan, req.depart, n, seed, req)
+            plan.holds = {}
+            plan.samples = self.simulate(plan, req.depart, n, seed, req, plan.holds)
+            if any(any(h > 0 for h in v) for v in plan.holds.values()):
+                s = sorted(self.simulate(plan, req.depart, n, seed, clear))
+                plan.clear_p50 = s[min(len(s) - 1, int(0.5 * len(s)))]
             if req.deadline is not None:
                 budget = (req.deadline - req.depart).total_seconds() / 3600
                 plan.on_time_prob = round(
@@ -311,6 +367,11 @@ class Planner:
         parts.append(
             f"Most of the cost is the {biggest_cost.mode} leg (Tk {biggest_cost.cost_bdt:,.0f})."
         )
+        for hold in plan.hold_summary()[:2]:
+            parts.append(
+                f"Held by {hold['label']} in {hold['share']:.0%} of runs "
+                f"(P50 +{hold['hold_p50_h']:.0f} h)."
+            )
         bans = sum(leg.ban_wait_h for leg in plan.legs)
         if bans > 0.05:
             parts.append(f"Waits {bans:.1f} h for the Dhaka truck ban to lift.")

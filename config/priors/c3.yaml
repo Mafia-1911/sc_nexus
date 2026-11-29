@@ -19,6 +19,16 @@ places:   # origins, destinations and transfer points (snap to the nearest road 
   cepz:    {name: Chattogram EPZ, kind: cluster, lat: 22.2933, lon: 91.7818}
   kepz:    {name: Karnaphuli EPZ, kind: cluster, lat: 22.2722, lon: 91.7896}
 
+# Disruption-aware plans (A-148): open stoppage events (capacity <= max_capacity_pct in
+# disruptions.yaml) hold legs that start at their LOCODE. `modes`: which legs each type stops.
+disruptions:
+  max_capacity_pct: 20
+  horizon_days: 10
+  modes:
+    LABOR_STRIKE_BLOCKADE: [road]      # hartal / blockade: trucks stop, scheduled rail and barge run
+    default: [transfer, road, rail, barge]
+  alternative_ports: {BDCGP: BDMGL, BDMGL: BDCGP}
+
 fx_bdt_per_usd: 122   # estimate (fx_rate table is empty); used only to convert USD tariffs
 cargo_t_per_teu: 10   # cargo mass for CO2e (GLEC counts cargo, not tare); estimate
 

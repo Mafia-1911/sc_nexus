@@ -150,7 +150,7 @@ def test_matrix_filters(client: TestClient) -> None:
 def test_matrix_on_a_date_not_precomputed_is_computed(client: TestClient) -> None:
     d = client.get(
         "/api/v1/tariffs/matrix",
-        params={"as_of": "2029-12-01", "hs6": "610910", "market": "EUN", "origin": "BGD"},
+        params={"as_of": "2032-12-01", "hs6": "610910", "market": "EUN", "origin": "BGD"},
     ).json()["data"]
     assert d["precomputed"] is False
     (c,) = d["cells"]
@@ -320,8 +320,17 @@ def test_a_schedule_change_confirms_matching_news(client: TestClient) -> None:
     assert cut["confirmed"] is False
 
 
-def test_brief_has_a_cited_tariff_line(client: TestClient) -> None:
-    """Runs after the planted change: the Control Tower brief names it and cites the rows."""
+def test_brief_has_a_cited_tariff_line(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Runs after the planted change: the Control Tower brief names it and cites the rows. The
+    brief shows the last 7 days, so its clock is the day after the planted fetch (19 Nov)."""
+    from cportal_api.routers import brief
+
+    class Clock(dt.datetime):
+        @classmethod
+        def now(cls, tz: dt.tzinfo | None = None) -> Clock:  # type: ignore[override]
+            return cls(2026, 11, 20, 6, tzinfo=dt.UTC)
+
+    monkeypatch.setattr(brief, "datetime", Clock)
     lines = client.get("/api/v1/brief", params={"scenario": ""}).json()["data"]["lines"]
     (line,) = [ln for ln in lines if ln["text"].startswith("Tariffs")]
     assert "9903.05.26" in line["text"] and "Bangladesh" in line["text"]
@@ -352,10 +361,10 @@ def test_origin_relations_badge_and_date(client: TestClient) -> None:
     assert body["meta"]["mode"] in {"replay", "mixed"} and body["meta"]["modes"]
     assert "DS-TRADE-05" in body["meta"]["sources"]
     assert ("EUN", "EU-EBA") in {(s["market"], s["group_code"]) for s in body["data"]["schemes"]}
-    later = client.get("/api/v1/tariffs/origins/BGD", params={"as_of": "2030-01-01"}).json()
+    later = client.get("/api/v1/tariffs/origins/BGD", params={"as_of": "2033-01-01"}).json()
     assert ("EUN", "EU-EBA") not in {
         (s["market"], s["group_code"]) for s in later["data"]["schemes"]
-    }  # EBA ends at LDC graduation (2029-11-24)
+    }  # EBA ends 3 years after LDC graduation (2032-11-24, A-150)
 
 
 @pytest.mark.parametrize(

@@ -15,9 +15,10 @@ groups:
     scheme: EBA
     legal_ref: "Regulation (EU) No 978/2012, Art. 17-18 and Annex IV"
     members:
-      # LDC graduation is scheduled for 24 Nov 2026 (UN GA res. 76/8, 2021); the GSP Regulation
-      # keeps a graduated country in EBA for a 3-year transition (Art. 17(2)). Both dates: verify.
-      - {iso3: BGD, valid_to: 2029-11-24, verify: true, note: "EBA ends after the post-graduation transition (estimate)"}
+      # LDC graduation moved to 24 Nov 2029 (UN GA res. A/81/L.8, 29 Oct 2026; was 24 Nov 2026
+      # under res. 76/8); the GSP Regulation keeps a graduated country in EBA for a 3-year
+      # transition (Art. 17(2)), so EBA ends 24 Nov 2032 (A-150). Both dates: verify.
+      - {iso3: BGD, valid_to: 2032-11-24, verify: true, note: "EBA ends after the post-graduation transition (estimate)"}
       - {iso3: KHM, verify: true, note: "EBA partly withdrawn for some lines since 12 Aug 2020 (Reg. (EU) 2020/550): see EU-EBA-KHM-2020"}
     measures:
       # Free everywhere but arms; for the chapters with Cambodia's partial withdrawal, Free for

@@ -511,7 +511,8 @@ def eu_prefs() -> list:
 
 def test_eu_eba_bangladesh_with_transition_end(eu_prefs: list) -> None:
     members = [m for m in _of(eu_prefs, TariffOriginMemberRecord) if m.member_iso3 == "BGD"]
-    assert [(m.group_code, m.valid_to) for m in members] == [("EU-EBA", dt.date(2029, 11, 24))]
+    # Graduation deferred to 24 Nov 2029 (UN GA A/81/L.8), EBA 3 years more (A-150).
+    assert [(m.group_code, m.valid_to) for m in members] == [("EU-EBA", dt.date(2032, 11, 24))]
     eba, garments = sorted(
         (m for m in _of(eu_prefs, TariffMeasureRecord) if m.origin_code == "EU-EBA"),
         key=lambda m: "include_chapters" in m.conditions,

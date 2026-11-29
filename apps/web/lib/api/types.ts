@@ -938,6 +938,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tariffs/graduation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ldc Graduation
+         * @description Bangladesh's LDC graduation cliff (A-150): duty today and after each market's preference
+         *     transition ends, as a range; dates and rules are cited in `config/tariffs/graduation.yaml`.
+         */
+        get: operations["ldc_graduation_api_v1_tariffs_graduation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tariffs/graduation/exposure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Graduation Exposure
+         * @description Duty on a scenario's open orders today and after the cliff (fictional buyers, synthetic
+         *     orders, real rates). Real data has no order book: pick a scenario.
+         */
+        get: operations["graduation_exposure_api_v1_tariffs_graduation_exposure_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tariffs/matrix": {
         parameters: {
             query?: never;
@@ -1591,9 +1633,19 @@ export interface components {
             data: components["schemas"]["EventDetailOut"];
             meta: components["schemas"]["Meta"];
         };
+        /** Envelope[ExposureOut] */
+        Envelope_ExposureOut_: {
+            data: components["schemas"]["ExposureOut"];
+            meta: components["schemas"]["Meta"];
+        };
         /** Envelope[FeatureCollection] */
         Envelope_FeatureCollection_: {
             data: components["schemas"]["FeatureCollection"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** Envelope[GraduationOut] */
+        Envelope_GraduationOut_: {
+            data: components["schemas"]["GraduationOut"];
             meta: components["schemas"]["Meta"];
         };
         /** Envelope[KpiStrip] */
@@ -1911,6 +1963,47 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** ExposureMarketOut */
+        ExposureMarketOut: {
+            /** Duty After Hi Usd */
+            duty_after_hi_usd: number;
+            /** Duty After Lo Usd */
+            duty_after_lo_usd: number;
+            /** Duty Today Hi Usd */
+            duty_today_hi_usd: number;
+            /** Duty Today Lo Usd */
+            duty_today_lo_usd: number;
+            /** Market */
+            market: string;
+            /** Orders */
+            orders: number;
+            /**
+             * Orders Unknown
+             * @description Orders whose duty after the cliff is unknown
+             */
+            orders_unknown: number;
+            /** Revenue Usd */
+            revenue_usd: number;
+        };
+        /** ExposureOut */
+        ExposureOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Markets */
+            markets: components["schemas"]["ExposureMarketOut"][];
+            /** Notes */
+            notes: string[];
+            /**
+             * Orders Skipped
+             * @description Open orders to markets or products not watched
+             */
+            orders_skipped: number;
+            /** Scenario */
+            scenario: string;
+        };
         /** FeatureCollection */
         FeatureCollection: {
             /** Features */
@@ -1943,6 +2036,79 @@ export interface components {
             todo?: string | null;
             /** What */
             what: string;
+        };
+        /** GraduationMarketOut */
+        GraduationMarketOut: {
+            /** After Label */
+            after_label: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Preference */
+            preference: string | null;
+            /** Preference Until */
+            preference_until: string | null;
+            /** Rules Of Origin */
+            rules_of_origin: string | null;
+            /** Until Basis */
+            until_basis: string | null;
+        };
+        /** GraduationOut */
+        GraduationOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Graduation
+             * Format: date
+             */
+            graduation: string;
+            /** Graduation Basis */
+            graduation_basis: string;
+            /** Markets */
+            markets: components["schemas"]["GraduationMarketOut"][];
+            /** Origin */
+            origin: string;
+            /** Rows */
+            rows: components["schemas"]["GraduationRowOut"][];
+            /** Verify */
+            verify: boolean;
+        };
+        /** GraduationRowOut */
+        GraduationRowOut: {
+            /**
+             * After Hi
+             * @description Highest duty after the preference ends (None = unknown)
+             */
+            after_hi: number | null;
+            /**
+             * After Lo
+             * @description Lowest duty after the preference ends (None = unknown)
+             */
+            after_lo: number | null;
+            /** Data Mode */
+            data_mode: string;
+            /** Hs6 */
+            hs6: string;
+            /** Industry */
+            industry: string;
+            /** Market */
+            market: string;
+            /** Name */
+            name: string;
+            /** Rule */
+            rule: string;
+            /** Sources */
+            sources: string[];
+            /** Today Hi */
+            today_hi: number | null;
+            /** Today Is Ceiling */
+            today_is_ceiling: boolean;
+            /** Today Lo */
+            today_lo: number | null;
         };
         /** GraphEdgeOut */
         GraphEdgeOut: {
@@ -5586,6 +5752,87 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_list_ChangeOut__"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ldc_graduation_api_v1_tariffs_graduation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_GraduationOut_"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    graduation_exposure_api_v1_tariffs_graduation_exposure_get: {
+        parameters: {
+            query?: {
+                /** @description Scenario key for synthetic rows; omit for real data only */
+                scenario?: string | null;
+                /** @description Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD */
+                day?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ExposureOut_"];
                 };
             };
             /** @description Not Found */

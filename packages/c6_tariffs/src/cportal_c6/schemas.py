@@ -221,3 +221,61 @@ class NewsOut(BaseModel):
     label: str = Field(description="'in the schedule' or 'announced, not in the schedule yet'")
     confirmation: NewsConfirmationOut | None
     data_mode: str
+
+
+class GraduationMarketOut(BaseModel):
+    code: str
+    name: str
+    preference: str | None
+    preference_until: dt.date | None
+    until_basis: str | None
+    after_label: str
+    rules_of_origin: str | None
+
+
+class GraduationRowOut(BaseModel):
+    hs6: str
+    name: str
+    industry: str
+    market: str
+    today_lo: float | None
+    today_hi: float | None
+    after_lo: float | None = Field(
+        description="Lowest duty after the preference ends (None = unknown)"
+    )
+    after_hi: float | None = Field(
+        description="Highest duty after the preference ends (None = unknown)"
+    )
+    rule: str
+    today_is_ceiling: bool
+    data_mode: str
+    sources: list[str]
+
+
+class GraduationOut(BaseModel):
+    origin: str
+    as_of: dt.date
+    graduation: dt.date
+    graduation_basis: str
+    verify: bool
+    markets: list[GraduationMarketOut]
+    rows: list[GraduationRowOut]
+
+
+class ExposureMarketOut(BaseModel):
+    market: str
+    orders: int
+    revenue_usd: float
+    duty_today_lo_usd: float
+    duty_today_hi_usd: float
+    duty_after_lo_usd: float
+    duty_after_hi_usd: float
+    orders_unknown: int = Field(description="Orders whose duty after the cliff is unknown")
+
+
+class ExposureOut(BaseModel):
+    scenario: str
+    as_of: dt.date
+    markets: list[ExposureMarketOut]
+    orders_skipped: int = Field(description="Open orders to markets or products not watched")
+    notes: list[str]

@@ -1,0 +1,56 @@
+# Bangladesh's LDC graduation: what duty each watched market charges after the preference
+# transition (C6 graduation view, BACKEND.md §6 step 1, A-150). Rates are computed from the
+# live matrix (MFN and surcharges as in force today); this file only says which preference ends,
+# when, and what replaces it. Every row is `verify: true` until a person checks it.
+version: 1
+origin: BGD
+graduation: 2029-11-24
+graduation_basis: >-
+  UN General Assembly resolution A/81/L.8, adopted 29 Oct 2026: Bangladesh's preparatory period
+  extended by three years, graduation 24 Nov 2029 (was 24 Nov 2026 under resolution 76/8 of 2021).
+verify: true
+# Bangladesh's exports the view shows (HS chapters): finished garments, home textiles, footwear and
+# medicines; the inputs on the watchlist (cotton, yarn, fabric, trims) are imports, not exports.
+export_chapters: ["30", "61", "62", "63", "64"]
+# Buyer country (ISO2) to watched market, for duty on orders.
+eu_members: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL, PL, PT, RO, SK, SI, ES, SE]
+markets:
+  EUN:
+    preference: "Everything But Arms (duty-free)"
+    preference_until: 2032-11-24
+    until_basis: "Reg. (EU) No 978/2012 Art. 17(2): EBA continues for 3 years after LDC status ends"
+    after: gsp_standard
+    after_label: "Standard GSP if Bangladesh qualifies; MFN for sections that are graduated"
+    # Standard GSP (Art. 7): Section XI(b) textiles (ch. 61-63) pay MFN less 20 %; other sensitive
+    # goods MFN less 3.5 points; non-sensitive goods free. Which lines are sensitive, and whether
+    # Bangladesh's textiles section graduates (import-share test), decides the end of the range.
+    textile_chapters: ["61", "62", "63"]
+    textile_cut_pct: 20
+    rules_of_origin: >-
+      EBA lets garments use imported fabric (one processing step). Standard GSP asks for two
+      (yarn to fabric to garment) for chapters 61-62: a garment sewn from imported fabric would pay
+      MFN. The EU's new GSP regulation (from 2027) may change these rules.
+    verify: true
+  GBR:
+    preference: "DCTS Comprehensive Preferences (duty-free)"
+    preference_until: 2032-11-24
+    until_basis: "UK DCTS: countries leaving LDC status keep Comprehensive Preferences for 3 years (verify on GOV.UK)"
+    after: unknown_range
+    after_label: "DCTS Enhanced or Standard Preferences: between free and MFN by line"
+    rules_of_origin: "DCTS rules of origin for garments after the transition: check GOV.UK (being revised in 2026)"
+    verify: true
+  USA:
+    preference: null
+    after: unchanged
+    after_label: "No change: Bangladesh uses no US preference today (US GSP suspended for Bangladesh in 2013, lapsed 2020)"
+    verify: true
+  JPN:
+    preference: "Japan GSP, LDC treatment (not in this monitor's data)"
+    after: no_data
+    after_label: "No preference data here: today's figure is an upper bound (MFN)"
+    verify: true
+  CAN:
+    preference: "Least Developed Country Tariff (not in this monitor's data)"
+    after: no_data
+    after_label: "No preference data here: today's figure is an upper bound (MFN)"
+    verify: true

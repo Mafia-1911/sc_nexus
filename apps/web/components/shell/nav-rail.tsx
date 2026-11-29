@@ -1,6 +1,6 @@
 "use client";
 
-import { Anchor, Database, FlaskConical, Landmark, LayoutDashboard, Network, Radar, Route, ScanSearch } from "lucide-react";
+import { Anchor, Database, FlaskConical, Landmark, LayoutDashboard, Network, Radar, Route, ScanSearch, Ship } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +13,7 @@ export const PAGES = [
   { href: "/radar", label: "Disruption Radar", Icon: Radar },
   { href: "/tariffs", label: "Tariff Monitor", Icon: Landmark },
   { href: "/routes", label: "Route Planner", Icon: Route },
+  { href: "/shipments", label: "Shipments", Icon: Ship },
   { href: "/quality", label: "Quality Lab", Icon: ScanSearch },
   { href: "/scenarios", label: "Scenario Studio", Icon: FlaskConical },
   { href: "/data", label: "Data & Models", Icon: Database },

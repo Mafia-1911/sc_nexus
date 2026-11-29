@@ -1082,6 +1082,22 @@
         "title": "Envelope[EventDetailOut]",
         "type": "object"
       },
+      "Envelope_ExposureOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ExposureOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[ExposureOut]",
+        "type": "object"
+      },
       "Envelope_FeatureCollection_": {
         "properties": {
           "data": {
@@ -1096,6 +1112,22 @@
           "meta"
         ],
         "title": "Envelope[FeatureCollection]",
+        "type": "object"
+      },
+      "Envelope_GraduationOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GraduationOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[GraduationOut]",
         "type": "object"
       },
       "Envelope_KpiStrip_": {
@@ -2115,6 +2147,96 @@
         "title": "EventOut",
         "type": "object"
       },
+      "ExposureMarketOut": {
+        "properties": {
+          "duty_after_hi_usd": {
+            "title": "Duty After Hi Usd",
+            "type": "number"
+          },
+          "duty_after_lo_usd": {
+            "title": "Duty After Lo Usd",
+            "type": "number"
+          },
+          "duty_today_hi_usd": {
+            "title": "Duty Today Hi Usd",
+            "type": "number"
+          },
+          "duty_today_lo_usd": {
+            "title": "Duty Today Lo Usd",
+            "type": "number"
+          },
+          "market": {
+            "title": "Market",
+            "type": "string"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "orders_unknown": {
+            "description": "Orders whose duty after the cliff is unknown",
+            "title": "Orders Unknown",
+            "type": "integer"
+          },
+          "revenue_usd": {
+            "title": "Revenue Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "market",
+          "orders",
+          "revenue_usd",
+          "duty_today_lo_usd",
+          "duty_today_hi_usd",
+          "duty_after_lo_usd",
+          "duty_after_hi_usd",
+          "orders_unknown"
+        ],
+        "title": "ExposureMarketOut",
+        "type": "object"
+      },
+      "ExposureOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "markets": {
+            "items": {
+              "$ref": "#/components/schemas/ExposureMarketOut"
+            },
+            "title": "Markets",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "orders_skipped": {
+            "description": "Open orders to markets or products not watched",
+            "title": "Orders Skipped",
+            "type": "integer"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario",
+          "as_of",
+          "markets",
+          "orders_skipped",
+          "notes"
+        ],
+        "title": "ExposureOut",
+        "type": "object"
+      },
       "FeatureCollection": {
         "properties": {
           "features": {
@@ -2198,6 +2320,230 @@
           "status"
         ],
         "title": "FeedOut",
+        "type": "object"
+      },
+      "GraduationMarketOut": {
+        "properties": {
+          "after_label": {
+            "title": "After Label",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "preference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preference"
+          },
+          "preference_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preference Until"
+          },
+          "rules_of_origin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules Of Origin"
+          },
+          "until_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until Basis"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "preference",
+          "preference_until",
+          "until_basis",
+          "after_label",
+          "rules_of_origin"
+        ],
+        "title": "GraduationMarketOut",
+        "type": "object"
+      },
+      "GraduationOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "graduation": {
+            "format": "date",
+            "title": "Graduation",
+            "type": "string"
+          },
+          "graduation_basis": {
+            "title": "Graduation Basis",
+            "type": "string"
+          },
+          "markets": {
+            "items": {
+              "$ref": "#/components/schemas/GraduationMarketOut"
+            },
+            "title": "Markets",
+            "type": "array"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/GraduationRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "verify": {
+            "title": "Verify",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "origin",
+          "as_of",
+          "graduation",
+          "graduation_basis",
+          "verify",
+          "markets",
+          "rows"
+        ],
+        "title": "GraduationOut",
+        "type": "object"
+      },
+      "GraduationRowOut": {
+        "properties": {
+          "after_hi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest duty after the preference ends (None = unknown)",
+            "title": "After Hi"
+          },
+          "after_lo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lowest duty after the preference ends (None = unknown)",
+            "title": "After Lo"
+          },
+          "data_mode": {
+            "title": "Data Mode",
+            "type": "string"
+          },
+          "hs6": {
+            "title": "Hs6",
+            "type": "string"
+          },
+          "industry": {
+            "title": "Industry",
+            "type": "string"
+          },
+          "market": {
+            "title": "Market",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "today_hi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today Hi"
+          },
+          "today_is_ceiling": {
+            "title": "Today Is Ceiling",
+            "type": "boolean"
+          },
+          "today_lo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today Lo"
+          }
+        },
+        "required": [
+          "hs6",
+          "name",
+          "industry",
+          "market",
+          "today_lo",
+          "today_hi",
+          "after_lo",
+          "after_hi",
+          "rule",
+          "today_is_ceiling",
+          "data_mode",
+          "sources"
+        ],
+        "title": "GraduationRowOut",
         "type": "object"
       },
       "GraphEdgeOut": {
@@ -10545,6 +10891,129 @@
           }
         },
         "summary": "Changes",
+        "tags": [
+          "tariffs"
+        ]
+      }
+    },
+    "/api/v1/tariffs/graduation": {
+      "get": {
+        "description": "Bangladesh's LDC graduation cliff (A-150): duty today and after each market's preference\ntransition ends, as a range; dates and rules are cited in `config/tariffs/graduation.yaml`.",
+        "operationId": "ldc_graduation_api_v1_tariffs_graduation_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_GraduationOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Ldc Graduation",
+        "tags": [
+          "tariffs"
+        ]
+      }
+    },
+    "/api/v1/tariffs/graduation/exposure": {
+      "get": {
+        "description": "Duty on a scenario's open orders today and after the cliff (fictional buyers, synthetic\norders, real rates). Real data has no order book: pick a scenario.",
+        "operationId": "graduation_exposure_api_v1_tariffs_graduation_exposure_get",
+        "parameters": [
+          {
+            "description": "Scenario key for synthetic rows; omit for real data only",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "baseline",
+              "description": "Scenario key for synthetic rows; omit for real data only",
+              "title": "Scenario"
+            }
+          },
+          {
+            "description": "Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD",
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ExposureOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Graduation Exposure",
         "tags": [
           "tariffs"
         ]

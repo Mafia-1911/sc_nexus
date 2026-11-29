@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 
 import { ErrorNote } from "@/components/kpi-strip";
+import { GraduationCard } from "@/components/tariffs/graduation-card";
 import { TariffWorkbench } from "@/components/tariffs/workbench";
 import { api } from "@/lib/api/server";
 import { titled } from "@/lib/brand";
 import { MARKETS } from "@/lib/c6";
+import { currentScenario } from "@/lib/scenario";
 
 export const generateMetadata = () => titled("Tariff Monitor");
 
@@ -27,27 +29,35 @@ async function Tariffs({ searchParams }: { searchParams: Params }) {
     client.GET("/api/v1/tariffs/notices", { params: { query: { limit: 25 } } }),
     client.GET("/api/v1/tariffs/news", { params: { query: { limit: 30 } } }),
   ]);
+  const [scenario, grad] = await Promise.all([currentScenario(), client.GET("/api/v1/tariffs/graduation")]);
+  // Duty at stake needs an order book: only a scenario has one (fictional buyers, A-150).
+  const exposure = scenario ? await client.GET("/api/v1/tariffs/graduation/exposure") : null;
   if (!overview.data || !matrix.data) return <ErrorNote what="tariffs" />;
   const hs6 = p.hs6 && /^\d{6}$/.test(p.hs6) ? p.hs6 : null;
   const detail = hs6
     ? await client.GET("/api/v1/tariffs/products/{hs6}", { params: { path: { hs6 }, query: { market: [market] } } })
     : null;
   return (
-    <TariffWorkbench
-      key={`${industry}:${view}:${origin}:${market}:${p.hs6 ?? ""}`}
-      overview={overview.data.data}
-      overviewMeta={overview.data.meta}
-      matrix={matrix.data.data}
-      matrixMeta={matrix.data.meta}
-      changes={changes.data?.data ?? []}
-      notices={notices.data?.data ?? []}
-      news={news.data?.data ?? []}
-      industry={industry}
-      view={view}
-      origin={origin}
-      market={market}
-      initialDetail={detail?.data?.data ?? null}
-    />
+    <div className="flex flex-col gap-4">
+      <TariffWorkbench
+        key={`${industry}:${view}:${origin}:${market}:${p.hs6 ?? ""}`}
+        overview={overview.data.data}
+        overviewMeta={overview.data.meta}
+        matrix={matrix.data.data}
+        matrixMeta={matrix.data.meta}
+        changes={changes.data?.data ?? []}
+        notices={notices.data?.data ?? []}
+        news={news.data?.data ?? []}
+        industry={industry}
+        view={view}
+        origin={origin}
+        market={market}
+        initialDetail={detail?.data?.data ?? null}
+      />
+      {grad.data ? (
+        <GraduationCard data={grad.data.data} meta={grad.data.meta} industry={industry} exposure={exposure?.data?.data} exposureMeta={exposure?.data?.meta} />
+      ) : null}
+    </div>
   );
 }
 

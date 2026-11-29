@@ -29,7 +29,7 @@ No learned model. A transparent planner every later model must beat (AGENTS.md r
 | Chattogram → Gazipur, 2 TEU, 36 h deadline | 5 plans, 4 non-dominated (fastest road, shortest road, rail, barge) in 1.3 s | C3-AC02: ≥ 3 in < 5 s — **met** |
 | CO2e traceability | every leg carries its factor row; unit test reproduces factor × t × km | C3-AC03 — **met** |
 | On-time probability vs fresh simulated outcomes (deadlines 12–72 h) | max error ≤ 0.1 (`test_on_time_probability_is_calibrated`) | C3-AC04 on synthetic ground truth — **met** |
-| C2 closure / C4 congestion changes the plan | not wired yet: C3 does not read C2 events or C4 dwell | C3-AC05 — **not met** |
+| C2 closure / C4 congestion changes the plan | C2 stoppage events hold legs at their places (A-148): in the cyclone scenario, Chattogram → Gazipur road P50 16.8 h → 96 h (+79 h), on-time 0.94 → 0.14, rail +72 h; a strike holds trucks only. C4 dwell at the gate is still the transfer prior | C3-AC05 — **met for C2 closures**; C4 dwell not wired |
 | Ban respected; same answer for UTC and local inputs | unit test | C3-AC06 — met for the ban; cargo exemptions not applied |
 
 Raw calibration rows: `docs/model-cards/c3-calibration.json` (`uv run c3 calibrate`).
@@ -58,5 +58,5 @@ and barge timetables (synthetic, calibrated to press reports), cancellation rate
 
 ## Next (if C3 is deepened)
 
-Read C2 closures and C4 dwell into the plan (C3-AC05); cargo exemptions on the permitted
+Read C4 dwell into the gate transfer (C2 closures done, A-148); cargo exemptions on the permitted
 routes; a measured truck speed level; VRP for multi-drop (C3-AC07 stays off per Q-14).

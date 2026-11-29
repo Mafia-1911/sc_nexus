@@ -16,6 +16,7 @@ from cportal_core.enums import ShipmentStatus
 from cportal_core.models import (
     ImageDataset,
     Job,
+    Location,
     ModelVersion,
     Prediction,
     Shipment,
@@ -62,12 +63,24 @@ def get_shipment(shipment_id: UUID, session: SessionDep, scope: ScopeDep) -> Env
         select(ShipmentLeg).where(ShipmentLeg.shipment_id == row.id).order_by(ShipmentLeg.seq)
     ).all()
     out = _shipment(row, _door_etas(session, [row.id]).get(row.id))
+    ids = {leg.from_location_id for leg in legs} | {leg.to_location_id for leg in legs}
+    names = {
+        i: (n, c)
+        for i, n, c in session.execute(
+            select(Location.id, Location.name, Location.locode).where(Location.id.in_(ids))
+        )
+    }
     out.legs = [
         {
             "seq": leg.seq,
             "mode": leg.mode,
             "from_location_id": str(leg.from_location_id),
             "to_location_id": str(leg.to_location_id),
+            # Place names for the buyer tracking page (A-151).
+            "from_name": names.get(leg.from_location_id, (None, None))[0],
+            "from_locode": names.get(leg.from_location_id, (None, None))[1],
+            "to_name": names.get(leg.to_location_id, (None, None))[0],
+            "to_locode": names.get(leg.to_location_id, (None, None))[1],
             "vessel_id": str(leg.vessel_id) if leg.vessel_id else None,
             "planned_dep": leg.planned_dep,
             "planned_arr": leg.planned_arr,

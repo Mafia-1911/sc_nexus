@@ -12,9 +12,11 @@ from collections import Counter
 from typing import Annotated, Any, cast
 from uuid import UUID
 
-from cportal_c6 import ENGINE_VERSION, catalog, service
+from cportal_c6 import ENGINE_VERSION, catalog, graduation, service
 from cportal_c6.schemas import (
     ChangeOut,
+    ExposureOut,
+    GraduationOut,
     MatrixOut,
     NewsOut,
     NoticeOut,
@@ -25,7 +27,7 @@ from cportal_c6.schemas import (
 from cportal_core.enums import TradeNoticeKind
 from fastapi import APIRouter, HTTPException, Query
 
-from cportal_api.deps import SessionDep
+from cportal_api.deps import ScopeDep, SessionDep
 from cportal_api.schemas import Envelope, Meta, ModeLabel
 
 router = APIRouter(prefix="/tariffs", tags=["tariffs"])
@@ -198,3 +200,26 @@ def news(
         session, market and market.upper(), origin and origin.upper(), limit, event_id=event_id
     )
     return Envelope(data=data, meta=_rows_meta(data))
+
+
+@router.get("/graduation", response_model=Envelope[GraduationOut])
+def ldc_graduation(session: SessionDep) -> Envelope[GraduationOut]:
+    """Bangladesh's LDC graduation cliff (A-150): duty today and after each market's preference
+    transition ends, as a range; dates and rules are cited in `config/tariffs/graduation.yaml`."""
+    data = graduation.view(session)
+    modes = Counter(r.data_mode for r in data.rows)
+    sources = {s for r in data.rows for s in r.sources} | {"config/tariffs/graduation.yaml"}
+    return Envelope(data=data, meta=_meta(modes, sources, f"{NOTE} Dates and rules: verify."))
+
+
+@router.get("/graduation/exposure", response_model=Envelope[ExposureOut])
+def graduation_exposure(session: SessionDep, scope: ScopeDep) -> Envelope[ExposureOut]:
+    """Duty on a scenario's open orders today and after the cliff (fictional buyers, synthetic
+    orders, real rates). Real data has no order book: pick a scenario."""
+    if scope.scenario_id is None or scope.key is None:
+        raise HTTPException(404, "no order book in real data: pick a scenario")
+    data = graduation.exposure(session, scope.scenario_id, scope.key)
+    return Envelope(
+        data=data,
+        meta=_meta(Counter({"synthetic": sum(m.orders for m in data.markets)}), {"sim", "c6"}),
+    )

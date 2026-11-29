@@ -1,4 +1,37 @@
-# STATUS (updated 2026-11-19)
+# STATUS (updated 2026-11-29)
+
+Feature pass (2026-11-29; A-148…A-152; ideas from `docs/proposals/2026-11-18-gap-analysis-and-features.md`):
+- **Routes react to disruptions (G-1, C3-AC05, A-148):** open stoppage events hold plan legs at
+  their places per Monte Carlo sample (fused confidence; strike = trucks only, port closure = all
+  modes). Plans show "+N h from disruptions" and the Route Planner a "Disruptions on this route"
+  card with "Plan from Mongla" when Chattogram is stopped. In a scenario, the planner uses its
+  events and clock. Cyclone: Chattogram → Gazipur road P50 16.8 → 96 h, on-time 0.94 → 0.14.
+- **Honesty fixes (A-149):** FX from the World Bank (2025 average 121.92 BDT/USD, WDI
+  PA.NUS.FCRF added to DS-TRADE-03); Quality Lab shows real false-alarm rates on test normals;
+  the queue fan legend shows its held-out coverage (84 %); a route note on the truck speed level.
+- **LDC graduation cliff (A-150):** graduation was deferred to **24 Nov 2029** (UN GA A/81/L.8,
+  29 Oct 2026), so EBA and UK DCTS Comprehensive end 24 Nov 2032; the EU table's EBA end date was
+  corrected from 2029 to 2032. Tariff Monitor card: duty today → range after the preference ends
+  (EU T-shirt Free → 9.6–12 %, UK Free → 0–12 %, US unchanged), rules-of-origin notes, and with a
+  scenario the duty on its open orders (cyclone scenario: EU +$2.6–3.2 M on $26.6 M of orders).
+- **Shipments page and buyer tracking links (A-151):** `/shipments` (scenario only) with door
+  ETAs; each row has a signed 30-day read-only link `/track/<token>` that opens without an
+  account.
+- **Next.js 16.4.3 → 16.4.6 (A-152):** `next build` refused 16.4.3 (security advisory).
+- **Checks:** ruff, format, mypy, import contracts clean; tsc and ESLint clean; browser tests
+  `e2e/features.spec.ts` (3 features + scenario a11y) and `e2e/a11y.spec.ts` (11 pages × 2
+  themes): 27 passed on a production build. Three C6 API tests were fixed: two pinned the old
+  graduation date, one depended on today's date (the brief's 7-day window); its clock is now
+  frozen. Local DB: C6 migrations and tariff samples loaded (they were missing).
+- **Dev note:** `next dev` on this NTFS drive cannot keep its hot-reload socket, so client pages
+  do not hydrate; run browser tests on `next build && next start`, with Playwright `--output`
+  outside the repo (the corrupted `test-results` folder blocks the default).
+- **Deployed site:** https://shipper-fast.vercel.app (cportal-two redirects there); Render API
+  answers (cold start ≈ 26 s). Hosted data is stale since 20 Nov: the hourly refresh timer stops
+  on reboot (`make cloud-refresh-timer`), and run `make cloud-tariffs` for the new EU date.
+- **Not done from the idea list:** money-at-stake counter (needs CPA's demurrage schedule,
+  verify first), Telegram alerts (bot token + a watchlist table: needs the user's OK), satellite
+  panel, GNN / RL experiments, carbon PDF, defect forecast, Bangla toggle.
 
 C6 review fixes (2026-11-19; `docs/tariffs/REVIEW_2026-11-19.md`; A-142…A-147):
 - **All 14 review findings checked**: 13 real, fixed one per commit, each with a test that

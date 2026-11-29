@@ -3,7 +3,7 @@ import { CircleSlash, FlaskConical, History, Layers, Radio } from "lucide-react"
 import { Badge } from "@/components/ui/badge";
 import { dhakaTime } from "@/lib/utils";
 
-type Mode = "live" | "replay" | "synthetic" | "mixed" | "none" | string;
+export type Mode = "live" | "replay" | "synthetic" | "mixed" | "none" | string;
 
 const LOOK: Record<string, { label: string; tone: "ok" | "info" | "warn" | "neutral"; Icon: typeof Radio }> = {
   live: { label: "Live", tone: "ok", Icon: Radio },

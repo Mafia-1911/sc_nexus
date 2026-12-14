@@ -353,7 +353,7 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                   <button
                     type="button"
                     onClick={() => setOverrideThreshold(!overrideThreshold)}
-                    className="text-[11px] font-semibold text-primary hover:underline"
+                    className="text-xs font-semibold text-text underline decoration-primary underline-offset-2"
                   >
                     {overrideThreshold ? "Reset to Baseline" : "Customize"}
                   </button>
@@ -363,7 +363,7 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                   <div className="mt-2.5 flex flex-col gap-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted">Sensitivity:</span>
-                      <span className="font-mono font-bold text-primary">{customThreshold.toFixed(4)}</span>
+                      <span className="font-mono font-bold text-text">{customThreshold.toFixed(4)}</span>
                     </div>
                     <input
                       type="range"

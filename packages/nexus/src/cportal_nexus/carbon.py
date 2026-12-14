@@ -11,6 +11,7 @@ included, and the statement says so: it is an estimate, not a verified ISO 14083
 from __future__ import annotations
 
 import math
+import time
 from functools import cache, lru_cache
 from typing import Any
 from uuid import UUID
@@ -76,17 +77,36 @@ def config() -> dict[str, Any]:
     return dict(raw["carbon"])
 
 
+_FACTORS: tuple[float, dict[str, CarbonFactorOut]] | None = None
+FACTOR_TTL_S = 3600.0  # DESNZ rows change once a year; one read per process per hour
+
+
 def factors(session: Session) -> dict[str, CarbonFactorOut]:
-    """The DESNZ row each mode uses (latest year), cited by id."""
-    out: dict[str, CarbonFactorOut] = {}
-    for key, spec in config()["factors"].items():
-        q = select(EmissionFactor).where(
-            EmissionFactor.vehicle_class == spec["vehicle_class"],
+    """The DESNZ row each mode uses (latest year), cited by id: one query, cached for an hour
+    (each round trip to the hosted database costs ~0.2 s)."""
+    global _FACTORS
+    if _FACTORS is not None and time.monotonic() - _FACTORS[0] < FACTOR_TTL_S:
+        return _FACTORS[1]
+    specs = config()["factors"]
+    rows = session.scalars(
+        select(EmissionFactor)
+        .where(
+            EmissionFactor.vehicle_class.in_({s["vehicle_class"] for s in specs.values()}),
             EmissionFactor.unit == "tonne.km",
         )
-        if spec.get("fuel"):
-            q = q.where(EmissionFactor.fuel == spec["fuel"])
-        row = session.scalars(q.order_by(EmissionFactor.year.desc())).first()
+        .order_by(EmissionFactor.year.desc())
+    ).all()
+    out: dict[str, CarbonFactorOut] = {}
+    for key, spec in specs.items():
+        row = next(
+            (
+                r
+                for r in rows
+                if r.vehicle_class == spec["vehicle_class"]
+                and (not spec.get("fuel") or r.fuel == spec["fuel"])
+            ),
+            None,
+        )
         if row is None:
             continue
         out[key] = CarbonFactorOut(
@@ -99,6 +119,8 @@ def factors(session: Session) -> dict[str, CarbonFactorOut]:
             source=row.source_id,
             note=spec.get("note"),
         )
+    if out:
+        _FACTORS = (time.monotonic(), out)
     return out
 
 
@@ -128,15 +150,8 @@ def factor_key(mode: str, cargo_profile: str, countries: tuple[str | None, str |
 
 
 def _distance(
-    session: Session, leg: ShipmentLeg, a: Location, b: Location
+    leg: ShipmentLeg, lane: Lane | None, a: Location, b: Location
 ) -> tuple[float, str, bool]:
-    lane = session.scalars(
-        select(Lane).where(
-            Lane.origin_location_id == leg.from_location_id,
-            Lane.dest_location_id == leg.to_location_id,
-            Lane.mode == leg.mode,
-        )
-    ).first()
     if lane is not None and lane.distance_km:
         basis = (
             "stored lane, synthetic world (estimate)"
@@ -161,6 +176,11 @@ def statement(session: Session, shipment: Shipment) -> CarbonOut | None:
         return None
     ids = {r.from_location_id for r in rows} | {r.to_location_id for r in rows}
     places = {p.id: p for p in session.scalars(select(Location).where(Location.id.in_(ids)))}
+    lanes: dict[tuple[Any, Any, str], Lane] = {}
+    for lane in session.scalars(
+        select(Lane).where(Lane.origin_location_id.in_(ids), Lane.dest_location_id.in_(ids))
+    ):
+        lanes.setdefault((lane.origin_location_id, lane.dest_location_id, lane.mode), lane)
     fac = factors(session)
     containers = len(shipment.containers or [])
     teu = float(containers or cfg["teu_when_unknown"])
@@ -179,7 +199,8 @@ def statement(session: Session, shipment: Shipment) -> CarbonOut | None:
         f = fac.get(key)
         if f is None:
             continue
-        km, basis, estimate = _distance(session, r, a, b)
+        stored = lanes.get((r.from_location_id, r.to_location_id, r.mode))
+        km, basis, estimate = _distance(r, stored, a, b)
         tkm = km * tonnes
         legs.append(
             CarbonLegOut(

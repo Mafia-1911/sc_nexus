@@ -10,8 +10,14 @@ export type LiveResult = S["LiveResultOut"];
 export type LotOption = S["LotOptionOut"];
 export type Meta = S["Meta"];
 
-/** Images and heatmaps come through this app (never straight from the API, ADR-015). */
-export const fileUrl = (uri: string | null | undefined) => (uri ? `/quality/files/${uri}` : "");
+/** Gallery images and heatmaps come from the website's own CDN as 256 px WebP thumbnails
+ *  (scripts/c5_web_thumbs.py, A-157: the hosted API has no image files); live-inspection
+ *  uploads still come through the API. */
+export const fileUrl = (uri: string | null | undefined) => {
+  if (!uri) return "";
+  if (uri.startsWith("gallery/")) return `/c5/${uri.replace(/\.(jpg|png)$/, ".webp")}`;
+  return `/quality/files/${uri}`;
+};
 
 export const STATUS: Record<string, { label: string; tone: "ok" | "danger" | "warn" | "info" | "neutral" }> = {
   released: { label: "Released", tone: "ok" },

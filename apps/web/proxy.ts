@@ -14,6 +14,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the public pages, Next's assets, the map and vendor files, the keep-alive.
-  matcher: ["/((?!welcome|login|signup|track|_next|favicon.ico|vendor|map|healthz).*)"],
+  // Everything except the public pages, Next's assets, the map and vendor files, the keep-alive
+  // and the Quality Lab thumbnails (public dataset images, served from the CDN).
+  matcher: ["/((?!welcome|login|signup|track|_next|favicon.ico|vendor|map|healthz|c5/).*)"],
 };

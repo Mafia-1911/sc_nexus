@@ -134,7 +134,7 @@ async function Tracking({ params }: { params: Params }) {
 
 export default function TrackPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<div className="skeleton mx-auto mt-10 h-80 max-w-3xl" />}>
+    <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin mx-auto mt-10 h-80 max-w-3xl" />}>
       <Tracking params={params} />
     </Suspense>
   );

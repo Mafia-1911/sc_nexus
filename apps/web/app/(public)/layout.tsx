@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { OceanBackdrop } from "@/components/shell/ocean-backdrop";
+import { WakeApi } from "@/components/shell/wake-api";
 import { brandName } from "@/lib/brand";
 
 async function Brand() {
@@ -14,6 +15,7 @@ async function Brand() {
 export default function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="relative min-h-screen bg-bg text-text">
+      <WakeApi />
       <div className="print:hidden">
         <OceanBackdrop />
       </div>
@@ -34,7 +36,7 @@ export default function PublicLayout({ children }: Readonly<{ children: React.Re
         </nav>
       </header>
       <main className="relative z-10">
-        <Suspense fallback={<div className="skeleton mx-auto mt-10 h-96 max-w-6xl" />}>{children}</Suspense>
+        <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin mx-auto mt-10 h-96 max-w-6xl" />}>{children}</Suspense>
       </main>
     </div>
   );

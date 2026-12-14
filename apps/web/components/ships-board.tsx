@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { lookUpManagement, type Management } from "@/app/ship-actions";
 
 import { Badge } from "@/components/ui/badge";
+import { ExpandToggle } from "@/components/ui/expand-toggle";
 import type { components } from "@/lib/api/types";
 import { dhakaTime, fmt } from "@/lib/utils";
 
@@ -81,7 +82,7 @@ function Details({ s }: { s: Ship }) {
             }
             className="rounded-[var(--radius-control)] border border-border px-2 py-0.5 text-xs hover:bg-surface-2"
           >
-            {pending ? "Looking up…" : "Look up owner & P&I (3 trial credits)"}
+            {pending ? <><span className="spinner" aria-hidden /> Looking up…</> : "Look up owner & P&I (3 trial credits)"}
           </button>
           {note ? <p className="mt-1 text-danger">{note}</p> : null}
         </div>
@@ -102,6 +103,7 @@ function Details({ s }: { s: Ship }) {
 
 export function ShipsBoard({ ships, counts, real, rows = 15 }: { ships: Ship[]; counts: Record<string, number>; real: boolean; rows?: number }) {
   const [filter, setFilter] = useState<string>("all");
+  const [expanded, setExpanded] = useState(false);
   const keys = Object.keys(STATUS).filter((k) => counts[k]);
   const shown = filter === "all" ? ships : ships.filter((s) => s.status === filter);
   return (
@@ -132,7 +134,7 @@ export function ShipsBoard({ ships, counts, real, rows = 15 }: { ships: Ship[]; 
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {shown.slice(0, rows).map((s) => (
+            {(expanded ? shown : shown.slice(0, rows)).map((s) => (
               <tr key={s.call_id} data-testid="ship-row">
                 <td className="py-2 pr-3">
                   <span className="group relative inline-block" tabIndex={0}>
@@ -188,7 +190,7 @@ export function ShipsBoard({ ships, counts, real, rows = 15 }: { ships: Ship[]; 
           </tbody>
         </table>
       </div>
-      {shown.length > rows ? <p className="mt-1 text-xs text-muted">Showing {rows} of {shown.length}.</p> : null}
+      <ExpandToggle expanded={expanded} total={shown.length} shown={rows} onToggle={() => setExpanded((e) => !e)} noun="ships" testId="ships-expand" />
     </div>
   );
 }

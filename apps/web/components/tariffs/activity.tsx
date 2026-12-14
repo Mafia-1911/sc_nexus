@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight, ExternalLink, Gavel, Minus, Newspaper, Sh
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { DIRECTION, MARKET_NAME, NOTICE_KIND, type TariffChange, type TariffNews, type TradeNotice, pct } from "@/lib/c6";
 import { cn, dhakaTime } from "@/lib/utils";
 
@@ -99,6 +100,9 @@ function NoticeItem({ n }: { n: TradeNotice }) {
 
 type Tab = "news" | "changes" | "notices";
 
+/** Items per tab before "Show all" (feedback 2026-12-15: the panel is collapsible). */
+const FIRST = 5;
+
 /** The right-hand card: tariff news, detected schedule changes and official notices. */
 export function Activity({
   news,
@@ -112,6 +116,9 @@ export function Activity({
   names: Record<string, string>;
 }) {
   const [tab, setTab] = useState<Tab>(news.length ? "news" : changes.length ? "changes" : "notices");
+  const [expanded, setExpanded] = useState(false);
+  const cut = <T,>(xs: T[]) => (expanded ? xs : xs.slice(0, FIRST));
+  const total = tab === "news" ? news.length : tab === "changes" ? changes.length : notices.length;
   const tabs: { key: Tab; label: string; n: number; Icon: typeof Newspaper }[] = [
     { key: "news", label: "News", n: news.length, Icon: Newspaper },
     { key: "changes", label: "Schedule changes", n: changes.length, Icon: ArrowUpRight },
@@ -126,7 +133,10 @@ export function Activity({
             type="button"
             role="tab"
             aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
+            onClick={() => {
+              setTab(t.key);
+              setExpanded(false);
+            }}
             className={cn(
               "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs",
               tab === t.key ? "border-primary bg-primary text-on-primary" : "border-border text-muted hover:text-text",
@@ -140,25 +150,26 @@ export function Activity({
       <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto">
         {tab === "news" ? (
           news.length ? (
-            <ol className="divide-y divide-border" data-testid="news-list">{news.map((n) => <NewsItem key={n.id} n={n} names={names} />)}</ol>
+            <ol className="divide-y divide-border" data-testid="news-list">{cut(news).map((n) => <NewsItem key={n.id} n={n} names={names} />)}</ol>
           ) : (
             <p className="py-2 text-sm text-muted">No tariff news in the last 60 days from the news feeds (RSS, GDELT).</p>
           )
         ) : null}
         {tab === "changes" ? (
           changes.length ? (
-            <ol className="divide-y divide-border" data-testid="change-list">{changes.map((c) => <ChangeItem key={c.id} c={c} />)}</ol>
+            <ol className="divide-y divide-border" data-testid="change-list">{cut(changes).map((c) => <ChangeItem key={c.id} c={c} />)}</ol>
           ) : (
             <p className="py-2 text-sm text-muted">No change detected yet: changes appear from the second daily fetch of a schedule.</p>
           )
         ) : null}
         {tab === "notices" ? (
           notices.length ? (
-            <ol className="divide-y divide-border" data-testid="notice-list">{notices.map((n) => <NoticeItem key={n.document_number} n={n} />)}</ol>
+            <ol className="divide-y divide-border" data-testid="notice-list">{cut(notices).map((n) => <NoticeItem key={n.document_number} n={n} />)}</ol>
           ) : (
             <p className="py-2 text-sm text-muted">No official notices fetched yet.</p>
           )
         ) : null}
+        <ExpandToggle expanded={expanded} total={total} shown={FIRST} onToggle={() => setExpanded((e) => !e)} noun="items" testId="activity-expand" />
       </div>
     </div>
   );

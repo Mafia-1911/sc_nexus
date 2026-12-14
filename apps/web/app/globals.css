@@ -205,6 +205,47 @@ body {
   }
 }
 
+/* Circular spinner (feedback 2026-12-15): on block skeletons (`skeleton spin`) and inline
+   (`spinner`). Under reduced motion it turns slowly instead of stopping: it is the only sign
+   that something is still loading. */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spinner,
+.skeleton.spin::after {
+  border-radius: 9999px;
+  border: 3px solid color-mix(in oklab, var(--primary) 18%, transparent);
+  border-top-color: var(--primary);
+  animation: spin 0.8s linear infinite;
+}
+.spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-width: 2px;
+  vertical-align: -0.125em;
+}
+.skeleton.spin {
+  position: relative;
+}
+.skeleton.spin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: min(50%, 160px);
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .skeleton.spin::after {
+    animation-duration: 2.4s;
+  }
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }

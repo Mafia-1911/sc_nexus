@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 // Sigma touches WebGL at import time: client only.
 const GraphCanvas = dynamic(() => import("@/components/network/graph-canvas").then((m) => m.GraphCanvas), {
   ssr: false,
-  loading: () => <div className="skeleton h-full w-full" />,
+  loading: () => <div role="status" aria-label="Loading" className="skeleton spin h-full w-full" />,
 });
 
 const INDUSTRIES = [

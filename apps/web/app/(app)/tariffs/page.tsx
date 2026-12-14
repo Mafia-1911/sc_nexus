@@ -69,7 +69,7 @@ export default function TariffMonitorPage({ searchParams }: { searchParams: Para
         What duty does each product pay where it is sold, and what changed? Official schedules, checked daily, with every rate
         traced to its legal line; news shows what is announced before the schedule moves.
       </p>
-      <Suspense fallback={<div className="skeleton h-[720px] w-full" />}>
+      <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-[720px] w-full" />}>
         <Tariffs searchParams={searchParams} />
       </Suspense>
     </>

@@ -137,7 +137,7 @@ export function TariffWorkbench({
             <Legend />
           </div>
           <Matrix matrix={matrix} overview={overview} view={view} origin={origin} market={market} selected={selected} onSelect={select} />
-          <p className="mt-2 text-xs text-muted">Click a cell for how the rate is made up. {pending ? "Loading…" : ""}</p>
+          <p className="mt-2 text-xs text-muted">Click a cell for how the rate is made up. {pending ? <span role="status" className="ml-1 inline-flex items-center gap-1"><span className="spinner" aria-hidden /> Loading…</span> : null}</p>
           <CardFooter>
             <Provenance meta={matrixMeta} />
           </CardFooter>

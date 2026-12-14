@@ -5,6 +5,15 @@ tell the agent; each item says where its result goes.
 
 ## Open
 
+- [ ] **Keep the hosted API awake (speed, 2026-12-15):** Render's free plan sleeps after 15 idle
+      minutes and the first request then takes up to ~80 s (measured 77 s). The site now starts
+      the wake-up from the landing page, but a demo is smoother if it never sleeps. Make a free
+      monitor on https://uptimerobot.com (or https://cron-job.org): HTTP(S), every 10 minutes,
+      URL = the `RENDER_API_URL` from `.env` followed by `/` (the root path: public, no token,
+      no database query). Do **not** use `/health`: it queries Neon and would keep the database
+      awake, which uses up Neon's free compute hours. Before a demo you can also open the site
+      a few minutes early.
+
 - [ ] **Offline basemap (demo polish, venue Wi-Fi):** the maps load tiles from
       `tiles.openfreemap.org`, the golden path's one network dependency. Download once:
       1. The `pmtiles` tool (single binary) from https://github.com/protomaps/go-pmtiles/releases

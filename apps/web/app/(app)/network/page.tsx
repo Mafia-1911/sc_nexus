@@ -62,7 +62,7 @@ export default function SupplierNetworkPage({ searchParams }: { searchParams: Pa
         Where are we fragile? Single points of failure, how long the network survives without each node, and what a disruption
         does to open orders.
       </p>
-      <Suspense fallback={<div className="skeleton h-[640px] w-full" />}>
+      <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-[640px] w-full" />}>
         <Network searchParams={searchParams} />
       </Suspense>
     </>

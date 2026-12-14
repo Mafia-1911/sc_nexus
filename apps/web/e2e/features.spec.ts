@@ -124,6 +124,52 @@ test("Shipments: carbon statement per leg, printable", async ({ page, browser, b
 });
 
 // F-2 / A-155: radar passes over the anchorage, matched to AIS or not, on real (replayed) data.
+// Feedback pass 2026-12-15 (A-157…A-159): every page shows something on real data.
+test("Feedback pass: Studio, collapsible ships, HeiGIT and source filters, estimate, road speeds", async ({ page, baseURL }) => {
+  test.setTimeout(240_000);
+  await page.context().addCookies([{ name: "scenario", value: "", url: baseURL! }]);
+
+  await page.goto("/scenarios"); // a scenario even on real data, with its own picker
+  await expect(page.getByTestId("comparison")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("studio-real")).toBeVisible();
+  await page.getByTestId("studio-picker").getByRole("link", { name: "Normal operations" }).click();
+  await expect(page.getByTestId("studio-picker").getByRole("link", { name: "Normal operations" })).toHaveAttribute("aria-current", "page");
+
+  await page.goto("/ports"); // model first, ships collapsed, map last
+  const ships = page.getByTestId("ships");
+  await expect(ships).toBeVisible({ timeout: 60_000 });
+  const expand = page.getByTestId("ships-expand");
+  if (await expand.isVisible()) {
+    const before = await page.getByTestId("ship-row").count();
+    await expand.click();
+    expect(await page.getByTestId("ship-row").count()).toBeGreaterThan(before);
+  }
+  const order = await page.evaluate(() =>
+    ["c4-model", "ships", "port-live"].map((id) => document.querySelector(`[data-testid=${id}]`)?.getBoundingClientRect().top ?? -1),
+  );
+  expect(order[0]).toBeLessThan(order[1]);
+  expect(order[1]).toBeLessThan(order[2]);
+
+  await page.goto("/data"); // HeiGIT first, filters, what we take
+  await expect(page.getByTestId("heigit")).toContainText("openrouteservice");
+  await page.getByTestId("source-filters").getByRole("button", { name: /Manually added/ }).click();
+  await expect(page.locator("[data-source]").first()).toContainText("manual");
+  await expect(page.getByTestId("source-takes").first()).not.toHaveText("—");
+
+  await page.goto("/shipments"); // a form instead of an empty page
+  await page.waitForLoadState("networkidle");
+  await page.getByTestId("estimate-submit").click();
+  await expect(page.getByTestId("estimate-door")).toBeVisible({ timeout: 90_000 });
+
+  await page.goto("/routes"); // road speeds before any plan
+  await expect(page.getByTestId("speed-bands")).toBeVisible({ timeout: 60_000 });
+  for (const theme of ["light", "dark"] as const) {
+    await setTheme(page, theme);
+    await page.waitForTimeout(1500);
+    await page.getByTestId("traffic-now").screenshot({ path: `${SHOTS}/route-traffic-now-${theme}.png` });
+  }
+});
+
 test("Ports: satellite radar passes with the AIS match split", async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   await page.context().addCookies([{ name: "scenario", value: "", url: baseURL! }]);
@@ -148,7 +194,7 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/shipments");
     const href = await page.getByTestId("open-track-link").first().getAttribute("href");
     const carbon = await page.getByTestId("open-carbon-link").first().getAttribute("href");
-    for (const path of ["/shipments", "/tariffs", "/quality", "/ports", href!, carbon!]) {
+    for (const path of ["/shipments", "/tariffs", "/quality", "/ports", "/scenarios", "/data", href!, carbon!]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();

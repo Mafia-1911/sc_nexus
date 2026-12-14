@@ -1,7 +1,7 @@
 "use client";
 
 import { Anchor, Database, FlaskConical, Landmark, LayoutDashboard, Network, Radar, Route, ScanSearch, Ship } from "lucide-react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
@@ -18,6 +18,16 @@ export const PAGES = [
   { href: "/scenarios", label: "Scenario Studio", Icon: FlaskConical },
   { href: "/data", label: "Data & Models", Icon: Database },
 ] as const;
+
+/** The page icon, swapped for a spinner while its page loads (feedback 2026-12-15). */
+function NavIcon({ Icon }: { Icon: (typeof PAGES)[number]["Icon"] }) {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span className="spinner size-4 shrink-0" role="status" aria-label="Loading" data-testid="nav-pending" />
+  ) : (
+    <Icon aria-hidden className="size-4 shrink-0" />
+  );
+}
 
 /** Left rail with icons and labels (05 §3). */
 export function NavRail() {
@@ -36,7 +46,7 @@ export function NavRail() {
               active ? "bg-primary text-on-primary" : "text-muted hover:bg-surface-2 hover:text-text",
             )}
           >
-            <Icon aria-hidden className="size-4 shrink-0" />
+            <NavIcon Icon={Icon} />
             <span className="hidden lg:inline">{label}</span>
           </Link>
         );

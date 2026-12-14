@@ -29,7 +29,7 @@ export default function DisruptionRadarPage({ searchParams }: { searchParams: Pa
       <p className="mb-4 text-sm text-muted">
         What happened, and does it affect us? News and hazard feeds become grounded events: every field quotes its source.
       </p>
-      <Suspense fallback={<div className="skeleton h-[560px] w-full" />}>
+      <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-[560px] w-full" />}>
         <Radar searchParams={searchParams} />
       </Suspense>
     </>

@@ -10,7 +10,8 @@ type Yard = { yard: string; capacity_teu: number | null; used_teu: number | null
 type Ship = { name: string; eta: string | null; agent: string | null };
 
 /** Chattogram now from CPA's public TOS dashboard and PCS (DS-PORT-10), polled by the worker. */
-export async function PortLive() {
+export async function PortLive({ layout = "side" }: { layout?: "side" | "stacked" } = {}) {
+  const stacked = layout === "stacked";
   const { data, error } = await (await api()).GET("/api/v1/port/live");
   if (error || !data) return <ErrorNote what="CPA port data" />;
   const d = data.data as Record<string, unknown>;
@@ -21,7 +22,7 @@ export async function PortLive() {
   const expected = (d.expected ?? []) as Ship[];
   const polled = Date.parse(d.observed_at as string);
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-3" data-testid="port-live">
+    <div className={stacked ? "grid grid-cols-1 gap-4 xl:grid-cols-2" : "grid grid-cols-1 gap-4 xl:grid-cols-3"} data-testid="port-live">
       <Card className="xl:col-span-2">
         <CardHeader
           title="Chattogram port now"
@@ -33,7 +34,7 @@ export async function PortLive() {
           <span className="text-xs text-muted">as of {dhakaTime(d.observed_at as string)}{d.fresh ? "" : " (stale: the last poll is over 2 h old)"}</span>
         </CardFooter>
       </Card>
-      <div className="flex flex-col gap-4">
+      <div className={stacked ? "contents" : "flex flex-col gap-4"}>
         <Card>
           <CardHeader title="Yard occupancy" subtitle={total ? `All yards ${fmt(total.used_pct ?? 0, 0)}% of capacity` : "per terminal yard"} />
           <ul className="flex flex-col gap-2" data-testid="yards">

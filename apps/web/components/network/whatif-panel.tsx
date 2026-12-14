@@ -120,7 +120,7 @@ export function WhatIfPanel({
         data-testid="run-whatif"
       >
         <Play className="size-3.5" aria-hidden />
-        {pending ? "Running…" : "Run what-if"}
+        {pending ? <><span className="spinner" aria-hidden /> Running…</> : "Run what-if"}
       </button>
       {error ? (
         <p role="alert" className="text-xs text-danger">

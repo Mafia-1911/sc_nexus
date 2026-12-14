@@ -1,4 +1,40 @@
-# STATUS (updated 2026-12-14)
+# STATUS (updated 2026-12-15)
+
+User feedback pass (2026-12-15; plan, built in this order; A-157…):
+1. **Speed and loading:** a circular spinner on every loading panel and on page changes; wake
+   the API from the landing page (Render's free plan sleeps after 15 min: the first call took
+   77 s, warm calls ~0.3–0.6 s server time); keep-warm ping documented.
+2. **Scenario Studio blank:** it needs a scenario and the site opens on real data. Show the
+   cyclone scenario by default with a switcher on the page (synthetic badge kept).
+3. **Ports & Vessels vs Control Tower:** different layout. Snapshot, port KPIs and the queue
+   forecast first, the live map lower; ship lists collapsible ("Show all N"); the Tariffs
+   "What changed" panel collapsible.
+4. **Data & Models:** HeiGIT (openrouteservice) featured at the top; filter sources by
+   verified / needs registration / manual; a "What we take" column per source.
+5. **Quality Lab images on the hosted site:** the gallery files live in `data/c5/` (gitignored,
+   not in the image), so Render has none. Ship small thumbnails with the website.
+6. **Route Planner live traffic:** Mapbox's congestion tiles hold ~10 "low" segments per Dhaka
+   tile and its directions congestion is "unknown" everywhere in Bangladesh, so the map looked
+   empty. Add road speeds from Mapbox driving-traffic on the main corridors (live where Mapbox
+   has probes, its typical speeds elsewhere; labelled as such).
+7. **Shipments empty on real data:** a form to estimate a shipment (vessel, destination, due
+   date) → berth, inland and door estimates from C4 and C3; no data stored.
+8. **Teammate's Quality AI (origin/main c9d3bfb, WinCLIP):** not mergeable as is (module name
+   `cportal_c5` clashes with C5, a second `/quality` page, torch + anomalib too heavy for the
+   512 MB host). Bring it in renamed, as an optional engine, with its inspector UI.
+
+Done (items 1–7; A-157 spinners, layouts, Studio, HeiGIT, sources, thumbnails; A-158 road
+speeds; A-159 shipment estimate):
+- **Checks:** ruff, format, mypy (249 files), import contracts 6 kept; tsc, ESLint; pytest 477
+  passed, 107 skipped (DB tests: the local DB cannot start, port 5432 taken). Browser, production
+  build against the hosted DB read-only: the new feedback test, Ports SAR, scenario a11y (2), the
+  full a11y suite (22, both themes) and 8 smoke tests pass. Not passing locally, for reasons of
+  the read-only, far-away setup and not the changes: the Supplier Network what-if and the
+  Route Planner plan (both write to the DB), and two Control Tower tests (20–35 s per page from
+  here to Neon; their timeouts are 5–60 s). The Route Planner smoke test now expects the new
+  legend ("Road speed now").
+- **Speed:** the real fix is the keep-warm monitor (docs/USER_TASKS.md); until then the site
+  wakes the API from the landing page.
 
 Pitch video script (2026-12-14): `docs/VIDEO_PITCH.md`, the 3-minute hackathon pitch in the
 required order (problem, solution, demo, AI approach, impact), with an input → AI → output

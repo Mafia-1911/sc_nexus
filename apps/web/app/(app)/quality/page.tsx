@@ -74,7 +74,7 @@ export default function QualityLabPage() {
         Is this lot OK, and what does a bad lot cost us? Anomaly heatmaps guide the inspectors, ISO 2859-1 decides the lot,
         and a failed lot becomes orders at risk with costed options.
       </p>
-      <Suspense fallback={<div className="skeleton h-[600px] w-full" />}>
+      <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-[600px] w-full" />}>
         <Lab />
       </Suspense>
     </>

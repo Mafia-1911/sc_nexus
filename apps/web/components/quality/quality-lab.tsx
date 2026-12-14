@@ -169,7 +169,7 @@ function LiveInspect({ categories }: { categories: string[] }) {
         </label>
         <input type="file" name="image" accept="image/png,image/jpeg" className="text-xs" aria-label="Image to inspect" />
         <button type="submit" disabled={pending} className="inline-flex items-center gap-1 rounded-[var(--radius-control)] bg-primary px-3 py-1.5 text-sm text-on-primary disabled:opacity-60" data-testid="inspect">
-          <Upload className="size-4" aria-hidden /> {pending ? "Inspecting…" : "Inspect"}
+          <Upload className="size-4" aria-hidden /> {pending ? <><span className="spinner" aria-hidden /> Inspecting…</> : "Inspect"}
         </button>
       </div>
       {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
@@ -321,7 +321,7 @@ export function QualityLab({
               </li>
             ))}
           </ul>
-          {spc ? <SpcChart spc={spc} /> : <div className="skeleton h-48 w-full" />}
+          {spc ? <SpcChart spc={spc} /> : <div role="status" aria-label="Loading" className="skeleton spin h-48 w-full" />}
           {line ? <NextLots line={line} backtest={summary.lot_risk.next10 as Record<string, number> | undefined} /> : null}
         </Card>
       </div>

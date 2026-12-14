@@ -14,7 +14,7 @@ import { titled } from "@/lib/brand";
 export const generateMetadata = () => titled("Control Tower");
 
 function Skeleton({ h = "h-40" }: { h?: string }) {
-  return <div className={`skeleton ${h} w-full`} />;
+  return <div role="status" aria-label="Loading" className={`skeleton spin ${h} w-full`} />;
 }
 
 async function Tower() {
@@ -49,7 +49,7 @@ async function Tower() {
         </Suspense>
       </div>
       <Suspense fallback={<Skeleton />}>
-        <ShipsTable scenario={scenario} />
+        <ShipsTable scenario={scenario} rows={8} />
       </Suspense>
       <Glossary />
     </div>

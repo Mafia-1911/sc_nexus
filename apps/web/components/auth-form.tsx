@@ -45,7 +45,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         disabled={pending}
         className="rounded-[var(--radius-control)] bg-primary px-4 py-2 text-sm font-medium text-on-primary disabled:opacity-60"
       >
-        {pending ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
+        {pending ? <><span className="spinner" aria-hidden /> One moment…</> : mode === "login" ? "Log in" : "Create account"}
       </button>
       <p className="text-center text-xs text-muted">
         {mode === "login" ? (

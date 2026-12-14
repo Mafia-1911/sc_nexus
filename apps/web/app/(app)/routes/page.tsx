@@ -34,7 +34,7 @@ export default function RoutePlannerPage({ searchParams }: { searchParams: Param
         How do I move this cargo best? Road, rail via Kamalapur or barge via Pangaon, traded off on time, cost and CO2e, with
         the chance of making the deadline.
       </p>
-      <Suspense fallback={<div className="skeleton h-40 w-full" />}>
+      <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-40 w-full" />}>
         <PlannerLoader searchParams={searchParams} />
       </Suspense>
     </>

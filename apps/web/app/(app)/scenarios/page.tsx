@@ -8,7 +8,9 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { api } from "@/lib/api/server";
 import { titled } from "@/lib/brand";
 import { usd } from "@/lib/c5";
-import { currentScenario } from "@/lib/scenario";
+import Link from "next/link";
+
+import { SCENARIOS, currentScenario } from "@/lib/scenario";
 import { fmt } from "@/lib/utils";
 
 export const generateMetadata = () => titled("Scenario Studio");
@@ -75,18 +77,45 @@ function Tile({ label, value, note, tone }: { label: string; value: string; note
   );
 }
 
-async function Studio() {
-  const scenario = await currentScenario();
-  if (!scenario) {
-    return (
-      <Card data-testid="studio-real">
-        <CardHeader
-          title="Pick a scenario"
-          subtitle="Scenario Studio replays a shock in a synthetic world with and without Nexus. Choose one under 'Synthetic scenarios' in the data selector (top right)."
-        />
-      </Card>
-    );
-  }
+type Search = Promise<Record<string, string | string[] | undefined>>;
+const KEYS: readonly string[] = SCENARIOS.map((x) => x.key);
+const DEFAULT_STUDIO = "cyclone_supplier_delay";
+
+/** The Studio always shows a scenario (feedback 2026-12-15: it was blank on real data): `?s=`,
+ *  else the one picked in the top bar, else the cyclone. The rest of the site keeps its data. */
+async function studioScenario(searchParams: Search): Promise<{ key: string; fromTopBar: boolean }> {
+  const s = (await searchParams).s;
+  if (typeof s === "string" && KEYS.includes(s)) return { key: s, fromTopBar: false };
+  const picked = await currentScenario();
+  return picked && KEYS.includes(picked) ? { key: picked, fromTopBar: true } : { key: DEFAULT_STUDIO, fromTopBar: false };
+}
+
+function Picker({ current, real }: { current: string; real: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="studio-picker">
+      <span className="text-xs text-muted">Scenario</span>
+      {SCENARIOS.map((x) => (
+        <Link
+          key={x.key}
+          href={`/scenarios?s=${x.key}`}
+          aria-current={x.key === current ? "page" : undefined}
+          className={`rounded-full border px-3 py-1 text-xs ${x.key === current ? "border-primary bg-primary text-on-primary" : "border-border text-muted hover:text-text"}`}
+        >
+          {x.label}
+        </Link>
+      ))}
+      {real ? (
+        <span className="text-xs text-muted" data-testid="studio-real">
+          Synthetic worlds with fictional firms; the other pages stay on real data.
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+async function Studio({ searchParams }: { searchParams: Search }) {
+  const { key: scenario } = await studioScenario(searchParams);
+  const real = !(await currentScenario());
   const client = await api();
   const { data, error } = await client.GET("/api/v1/scenarios/{key}/results", {
     params: { path: { key: scenario } },
@@ -113,6 +142,7 @@ async function Studio() {
   ];
   return (
     <div className="flex flex-col gap-4" data-testid="studio">
+      <Picker current={scenario} real={real} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile label="Orders saved (expected)" value={fmt(d.orders_saved, 1)} />
         <Tile label="OTIF" value={d.otif_pts === null ? "—" : `${d.otif_pts > 0 ? "+" : ""}${fmt(d.otif_pts, 1)} pts`} />
@@ -183,9 +213,8 @@ async function Studio() {
   );
 }
 
-/** The synthetic badge and the PDF export only when a scenario is shown (A-111). */
-async function StudioTools() {
-  if (!(await currentScenario())) return null;
+/** The synthetic badge and the PDF export: the Studio always shows a synthetic scenario. */
+function StudioTools() {
   return (
     <div className="flex items-center gap-2">
       <DataBadge mode="synthetic" sources={["nexus", "c1", "c5"]} />
@@ -194,7 +223,7 @@ async function StudioTools() {
   );
 }
 
-export default function ScenarioStudioPage() {
+export default function ScenarioStudioPage({ searchParams }: { searchParams: Search }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -206,8 +235,8 @@ export default function ScenarioStudioPage() {
           <StudioTools />
         </Suspense>
       </div>
-      <Suspense fallback={<div className="skeleton h-[600px] w-full" />}>
-        <Studio />
+      <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-[600px] w-full" />}>
+        <Studio searchParams={searchParams} />
       </Suspense>
     </>
   );

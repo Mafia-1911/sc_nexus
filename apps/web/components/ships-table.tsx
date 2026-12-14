@@ -9,7 +9,7 @@ import { dhakaTime } from "@/lib/utils";
  *  port in a scenario. Status filter and hover details live in the client board. */
 export async function ShipsTable({ scenario, rows = 15 }: { scenario: string; rows?: number }) {
   const { data, error } = await (await api()).GET("/api/v1/ships", {
-    params: { query: { scenario, limit: 80 } },
+    params: { query: { scenario, limit: 300 } },
   });
   if (error || !data) return <ErrorNote what="ships" />;
   const real = !scenario;

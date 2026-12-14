@@ -103,7 +103,7 @@ export default async function WelcomePage() {
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          <Suspense fallback={<div className="skeleton h-56 w-full rounded-[var(--radius-card)]" />}>
+          <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-56 w-full rounded-[var(--radius-card)]" />}>
             <LiveStats />
           </Suspense>
           <p className="text-xs text-muted">Real numbers from public sources right now; the app badges every figure LIVE, REPLAY or SYNTHETIC.</p>

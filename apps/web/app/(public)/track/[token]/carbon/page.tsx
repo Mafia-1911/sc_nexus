@@ -147,7 +147,7 @@ async function Statement({ params }: { params: Params }) {
 
 export default function CarbonPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<div className="skeleton mx-auto mt-10 h-80 max-w-3xl" />}>
+    <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin mx-auto mt-10 h-80 max-w-3xl" />}>
       <Statement params={params} />
     </Suspense>
   );

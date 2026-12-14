@@ -8,10 +8,13 @@ import { DataBadge } from "@/components/data-badge";
 import { FanChart } from "@/components/ports/fan-chart";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
+import { ExpandToggle } from "@/components/ui/expand-toggle";
 import { type Snapshot, type VesselInPort, type VesselTrack, CARGO, inBand, span } from "@/lib/c4";
 import { cn, dhakaTime, fmt } from "@/lib/utils";
 
 type Metrics = Record<string, Record<string, unknown>>;
+
+const VESSEL_ROWS = 10;
 
 function num(m: Metrics, model: string, ...path: string[]): number | null {
   let v: unknown = m[model];
@@ -108,7 +111,7 @@ function Drawer({ v, track, onClose }: { v: VesselInPort; track: VesselTrack | n
       </section>
       <section>
         <h3 className="mb-2 text-sm font-semibold">How the estimate moved</h3>
-        {track ? <TrackChart track={track} /> : <div className="skeleton h-36 w-full" />}
+        {track ? <TrackChart track={track} /> : <div role="status" aria-label="Loading" className="skeleton spin h-36 w-full" />}
       </section>
     </aside>
   );
@@ -117,6 +120,7 @@ function Drawer({ v, track, onClose }: { v: VesselInPort; track: VesselTrack | n
 export function PortView({ locode, initial, actual }: { locode: string; initial: Snapshot; actual: [string, number][] }) {
   const [snap, setSnap] = useState(initial);
   const [cargoOnly, setCargoOnly] = useState(true);
+  const [allRows, setAllRows] = useState(false);
   const [open, setOpen] = useState<VesselInPort | null>(null);
   const [track, setTrack] = useState<VesselTrack | null>(null);
   const [pending, start] = useTransition();
@@ -154,7 +158,7 @@ export function PortView({ locode, initial, actual }: { locode: string; initial:
         <input type="range" min={0} max={times.length - 1} value={idx} onChange={(e) => go(Number(e.target.value))} aria-label="Snapshot day" className="w-56 accent-[var(--primary)]" />
         <button type="button" onClick={() => go(idx + 1)} disabled={pending || idx >= times.length - 1} aria-label="Next day" className="rounded border border-border p-1 disabled:opacity-40"><ChevronRight className="size-4" /></button>
         <span className="tabular text-sm" data-testid="snapshot">{dhakaTime(snap.forecast.as_of)}</span>
-        {pending ? <span className="text-xs text-muted">loading…</span> : null}
+        {pending ? <span className="flex items-center gap-1.5 text-xs text-muted" role="status"><span className="spinner" aria-hidden /> loading…</span> : null}
         <span className="ml-auto"><DataBadge mode={snap.meta.mode} sources={snap.meta.sources} asOf={snap.meta.as_of} modes={snap.meta.modes} /></span>
         <p className="w-full text-xs text-muted">{snap.meta.note}</p>
       </Card>
@@ -191,7 +195,7 @@ export function PortView({ locode, initial, actual }: { locode: string; initial:
               </tr>
             </thead>
             <tbody>
-              {rows.slice(0, 60).map((v) => {
+              {(allRows ? rows : rows.slice(0, VESSEL_ROWS)).map((v) => {
                 const top = (v.drivers as { label: string; value: string; effect_pct: number }[])[0];
                 return (
                   <tr key={v.call_id} onClick={() => pick(v)} className="cursor-pointer border-t border-border hover:bg-surface-2" data-call={v.call_id}>
@@ -206,7 +210,7 @@ export function PortView({ locode, initial, actual }: { locode: string; initial:
               })}
             </tbody>
           </table>
-          {rows.length > 60 ? <p className="mt-2 text-xs text-muted">Showing 60 of {rows.length}.</p> : null}
+          <ExpandToggle expanded={allRows} total={rows.length} shown={VESSEL_ROWS} onToggle={() => setAllRows((e) => !e)} noun="vessels" testId="vessels-expand" />
         </div>
       </Card>
       {open ? <Drawer v={open} track={track} onClose={() => setOpen(null)} /> : null}

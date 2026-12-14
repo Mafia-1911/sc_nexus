@@ -48,6 +48,13 @@ speeds; A-159 shipment estimate; A-160 the teammate's Quality AI):
   Not run: the engine itself (not installed here), so their WinCLIP import against the
   locked anomalib 2.9.1 is unverified. Their e2e (`e2e/quality.spec.ts`) runs only with
   `E2E_QUALITY_AI=1` and the engine running.
+- **Deployed (2026-12-15):** pushed `m3-c1` (f5af7fb, items 1–8); Render rebuilt the API and the
+  web went out with `scripts/deploy_vercel.sh`. Live checks (no login, so pages behind it were
+  checked through their API calls): a Quality Lab thumbnail from the CDN (200, WebP);
+  `/traffic/speeds` 200 with road bands; `/quality/zero-shot/info` 501 as designed;
+  `POST /shipments/estimate` 200 in 6.2 s (Gazipur, 281 km fastest road, door P50 25 Dec).
+  Browser checks of the merged Quality page ran locally (production build, both themes, axe
+  clean, no sideways scroll); a contrast fix for the teammate's threshold link came out of it.
 
 Pitch video script (2026-12-14): `docs/VIDEO_PITCH.md`, the 3-minute hackathon pitch in the
 required order (problem, solution, demo, AI approach, impact), with an input → AI → output

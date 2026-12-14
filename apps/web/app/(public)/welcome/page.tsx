@@ -9,7 +9,7 @@ import { brandName, titled } from "@/lib/brand";
 export const generateMetadata = () => titled("Supply-chain resilience for Bangladesh");
 
 const LENSES = [
-  { icon: Anchor, title: "Port dwell", text: "When each ship berths and leaves Chattogram, with P10–P90 bands, from three years of real berthings." },
+  { icon: Anchor, title: "Predicts port dwell time", text: "When each ship berths and leaves Chattogram, with P10–P90 bands, from three years of real berthings." },
   { icon: Newspaper, title: "Trade-news intelligence", text: "Strikes, cyclones and closures pulled from the news, located, dated and cross-checked against hazard feeds." },
   { icon: Network, title: "Supplier risk graph", text: "Which mills and ports many orders depend on, and what breaks when one goes down." },
   { icon: Route, title: "Routing", text: "Fastest, cheapest or lowest-CO2e way from port or depot to your warehouse, with the odds of arriving on time." },
@@ -78,11 +78,12 @@ export default async function WelcomePage() {
           </span>
           <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
             See port delays{" "}
-            <span className="bg-gradient-to-r from-[var(--primary)] to-[var(--series-2)] bg-clip-text text-transparent">before they reach your orders.</span>
+            <span className="bg-gradient-to-r from-[var(--primary)] to-[var(--series-2)] bg-clip-text text-transparent">long before they reach your orders.</span>
           </h1>
           <p className="max-w-xl text-base text-muted sm:text-lg">
-            {brand} watches ships, berths, yards, gates, news and weather on the Chattogram–Dhaka corridor and turns them into
-            decisions for garment and pharma shippers: when cargo will really arrive, what is at risk, and what to do about it.
+            {brand} keeps an eye on the ships, berths, yards, gates, news and weather on the Chattogram–Dhaka corridor and turns
+            them into visualizable insights for garment and pharma shippers. It helps to determine when cargo will really arrive,
+            what is at risk, and what to do about it.
           </p>
           <div className="flex flex-wrap gap-3">
             {user ? (

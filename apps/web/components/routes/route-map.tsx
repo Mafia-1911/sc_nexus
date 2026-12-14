@@ -29,11 +29,15 @@ function paint(map: MapLibre) {
 
 type Traffic = "live" | "modelled" | "off";
 type Modelled = { hour: number; corridor_factor: number; geojson: GeoJSON.FeatureCollection };
+type Speeds = { geojson: GeoJSON.FeatureCollection; bands_kmh: Record<string, string>; km_by_band: Record<string, number>; fetched_at: string };
 
-const CONGESTION = ["match", ["get", "congestion"], "low", "#2f9e6b", "moderate", "#e0a800", "heavy", "#e8590c", "severe", "#c92a2a", "#8a94a6"];
+const BAND_COLOR: Record<string, string> = { free: "#2f9e6b", moderate: "#e0a800", heavy: "#e8590c", severe: "#c92a2a" };
+const CONGESTION = ["match", ["get", "congestion"], "low", BAND_COLOR.free, "moderate", BAND_COLOR.moderate, "heavy", BAND_COLOR.heavy, "severe", BAND_COLOR.severe, "#8a94a6"];
+const SPEED = ["match", ["get", "band"], ...Object.entries(BAND_COLOR).flat(), "#8a94a6"];
 
-/** Traffic under the route: live congestion lines (Mapbox, proxied) or C3's own model. */
-function addTraffic(map: MapLibre, modelled: Modelled | null) {
+/** Traffic under the route: road speeds on the main corridors and live congestion lines
+ *  (Mapbox, proxied), or C3's own model. */
+function addTraffic(map: MapLibre, modelled: Modelled | null, speeds: Speeds | null) {
   if (!map.getSource("traffic-live")) {
     map.addSource("traffic-live", {
       type: "vector",
@@ -51,7 +55,25 @@ function addTraffic(map: MapLibre, modelled: Modelled | null) {
         layout: { visibility: "none" },
         paint: {
           "line-color": CONGESTION as unknown as string,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.8, 12, 2.5, 16, 5],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.5, 12, 1.4, 16, 3],
+          "line-opacity": 0.7,
+        },
+      },
+      map.getLayer("legs") ? "legs" : undefined,
+    );
+  }
+  // Speeds above the congestion lines (they carry the bands), both below the route.
+  if (speeds && !map.getSource("traffic-speeds")) {
+    map.addSource("traffic-speeds", { type: "geojson", data: speeds.geojson });
+    map.addLayer(
+      {
+        id: "traffic-speeds",
+        type: "line",
+        source: "traffic-speeds",
+        layout: { visibility: "none", "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": SPEED as unknown as string,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2, 10, 3.5, 14, 6],
           "line-opacity": 0.85,
         },
       },
@@ -85,6 +107,7 @@ function addTraffic(map: MapLibre, modelled: Modelled | null) {
 function showTraffic(map: MapLibre, mode: Traffic) {
   const set = (id: string, on: boolean) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   set("traffic-live", mode === "live");
+  set("traffic-speeds", mode === "live");
   set("traffic-model-zone", mode === "modelled");
   set("traffic-model-ban", mode === "modelled");
 }
@@ -95,6 +118,7 @@ export function RouteMap({ plan }: { plan: Plan | null }) {
   const current = useRef(plan);
   const [live, setLive] = useState<boolean | null>(null);
   const [modelled, setModelled] = useState<Modelled | null>(null);
+  const [speeds, setSpeeds] = useState<Speeds | null>(null);
   const [mode, setMode] = useState<Traffic>("modelled");
   const [ready, setReady] = useState(false);
 
@@ -109,6 +133,11 @@ export function RouteMap({ plan }: { plan: Plan | null }) {
       setLive(isLive);
       setModelled(model?.data ?? null);
       setMode(isLive ? "live" : "modelled");
+      if (isLive)
+        void fetch("/traffic/speeds")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((body) => !gone && setSpeeds(body?.data ?? null))
+          .catch(() => undefined);
     });
     return () => {
       gone = true;
@@ -159,13 +188,13 @@ export function RouteMap({ plan }: { plan: Plan | null }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    addTraffic(map, modelled);
+    addTraffic(map, modelled, speeds);
     showTraffic(map, mode);
-  }, [ready, mode, modelled]);
+  }, [ready, mode, modelled, speeds]);
 
   const legend =
     mode === "live"
-      ? "Live congestion (Mapbox): low · moderate · heavy · severe; grey = no live data"
+      ? null
       : mode === "modelled" && modelled
         ? `Modelled at ${String(modelled.hour).padStart(2, "0")}:00 Dhaka: trucks at ${Math.round(
             (modelled.geojson.features[0]?.properties?.factor ?? 1) * 100,
@@ -191,7 +220,26 @@ export function RouteMap({ plan }: { plan: Plan | null }) {
             </button>
           ))}
         </div>
-        {legend ? (
+        {mode === "live" ? (
+          <div className="rounded-[var(--radius-control)] bg-surface/90 px-2 py-1 text-muted shadow-sm" data-testid="traffic-legend">
+            <p className="font-medium text-text">
+              Road speed now{speeds ? <span className="font-normal text-muted"> · {new Date(speeds.fetched_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" })} Dhaka</span> : null}
+            </p>
+            {speeds ? (
+              <ul className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5" data-testid="speed-bands">
+                {Object.entries(speeds.bands_kmh).map(([band, label]) => (
+                  <li key={band} className="flex items-center gap-1">
+                    <span className="inline-block h-1.5 w-4 rounded-full" style={{ background: BAND_COLOR[band] }} aria-hidden />
+                    {label} km/h
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="flex items-center gap-1.5"><span className="spinner" aria-hidden /> loading road speeds…</p>
+            )}
+            <p className="mt-0.5">Mapbox traffic: live where it has probe data, its typical speed for this hour elsewhere; thin lines = live congestion reports.</p>
+          </div>
+        ) : legend ? (
           <p className="rounded-[var(--radius-control)] bg-surface/90 px-2 py-1 text-muted shadow-sm" data-testid="traffic-legend">
             {legend}
           </p>

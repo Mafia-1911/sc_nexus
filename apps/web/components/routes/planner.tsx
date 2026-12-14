@@ -181,7 +181,7 @@ export function Planner({
           </label>
           <button type="button" onClick={() => run()} disabled={pending} className="inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] bg-primary px-3 py-2 text-sm font-medium text-on-primary disabled:opacity-60" data-testid="plan-route">
             <Route className="size-4" aria-hidden />
-            {pending ? "Planning…" : "Plan routes"}
+            {pending ? <><span className="spinner" aria-hidden /> Planning…</> : "Plan routes"}
           </button>
         </div>
         {error ? (
@@ -200,7 +200,7 @@ export function Planner({
             </Card>
             <Card className="xl:col-span-3">
               <CardHeader title="The route" subtitle={plan.name} aside={<ul className="flex gap-3 text-xs text-muted">{Object.entries(MODE_VAR).map(([m, v]) => (<li key={m} className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: `var(${v})` }} />{m}</li>))}</ul>} />
-              <div className="relative h-[300px] overflow-hidden rounded-[var(--radius-control)] border border-border">
+              <div className="relative h-[380px] overflow-hidden rounded-[var(--radius-control)] border border-border">
                 <RouteMap plan={plan} />
                 {border ? <BorderDutyCard duty={border} /> : null}
               </div>
@@ -260,7 +260,17 @@ export function Planner({
               ))}
           </ul>
         </>
-      ) : null}
+      ) : (
+        <Card data-testid="traffic-now">
+          <CardHeader
+            title="Road traffic now"
+            subtitle="Speeds on the main corridors and around Dhaka before you plan; plan a route to see it on top"
+          />
+          <div className="relative h-[460px] overflow-hidden rounded-[var(--radius-control)] border border-border">
+            <RouteMap plan={null} />
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

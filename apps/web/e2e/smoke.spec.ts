@@ -172,7 +172,7 @@ test("Route Planner: Pareto plans, on-time odds and a departure strip (C3)", asy
   await expect(page.getByTestId("plan-cards")).toContainText("on time");
   await expect(page.getByTestId("departures")).toBeVisible();
   // Traffic under the route: live where Mapbox has it, else C3's model; the source is always named.
-  await expect(page.getByTestId("traffic-legend")).toContainText(/Live congestion \(Mapbox\)|Modelled at/);
+  await expect(page.getByTestId("traffic-legend")).toContainText(/Road speed now|Modelled at/);
   await expect(page.getByTestId("route-map")).toHaveAttribute("data-idle", "true", { timeout: 30_000 });
   for (const theme of ["light", "dark"] as const) {
     await setTheme(page, theme);

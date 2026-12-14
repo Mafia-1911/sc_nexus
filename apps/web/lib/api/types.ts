@@ -454,6 +454,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ports/{locode}/sar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Port Sar
+         * @description F-2: radar (Sentinel-1) ship detections over the anchorage per pass, split into ships GFW
+         *     matched to an AIS broadcast and ships it could not match ("dark"), from stored rows only.
+         */
+        get: operations["port_sar_api_v1_ports__locode__sar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ports/{locode}/state": {
         parameters: {
             query?: never;
@@ -1817,6 +1838,11 @@ export interface components {
         /** Envelope[RouteResult] */
         Envelope_RouteResult_: {
             data: components["schemas"]["RouteResult"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** Envelope[SarOut] */
+        Envelope_SarOut_: {
+            data: components["schemas"]["SarOut"];
             meta: components["schemas"]["Meta"];
         };
         /** Envelope[ShipmentOut] */
@@ -3386,6 +3412,49 @@ export interface components {
             /** Scenario */
             scenario?: string | null;
         };
+        /** SarFlagOut */
+        SarFlagOut: {
+            /** Detections */
+            detections: number;
+            /** Flag */
+            flag: string;
+        };
+        /** SarOut */
+        SarOut: {
+            /** Area */
+            area: string;
+            /** Dark Share */
+            dark_share: number | null;
+            /** Has Matching */
+            has_matching: boolean;
+            latest: components["schemas"]["SarPassOut"] | null;
+            /** Licence */
+            licence: string;
+            /** Notes */
+            notes: string[];
+            /** Passes */
+            passes: components["schemas"]["SarPassOut"][];
+        };
+        /**
+         * SarPassOut
+         * @description One Sentinel-1 pass over the area (F-2): ships the radar saw, and how many GFW matched to
+         *     an AIS broadcast. `dark` is None when the rows carry no matching (the synthetic world).
+         */
+        SarPassOut: {
+            /** Dark */
+            dark: number | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Matched */
+            matched: number | null;
+            /** Top Flags */
+            top_flags: components["schemas"]["SarFlagOut"][];
+            /** Total */
+            total: number;
+        };
         /** ScenarioOut */
         ScenarioOut: {
             /** Definition */
@@ -4782,6 +4851,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_list_VesselInPortOut__"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    port_sar_api_v1_ports__locode__sar_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                /** @description Scenario key for synthetic rows; omit for real data only */
+                scenario?: string | null;
+                /** @description Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD */
+                day?: string | null;
+            };
+            header?: never;
+            path: {
+                locode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SarOut_"];
                 };
             };
             /** @description Not Found */

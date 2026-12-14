@@ -6,6 +6,7 @@ import { KpiStrip, ErrorNote } from "@/components/kpi-strip";
 import { PortLive } from "@/components/port-live";
 import { GateFlows } from "@/components/ports/gate-flows";
 import { PortView } from "@/components/ports/port-view";
+import { SarPanel } from "@/components/ports/sar-panel";
 import { ScenarioPort } from "@/components/ports/scenario-port";
 import { ShipsTable } from "@/components/ships-table";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -50,6 +51,9 @@ async function Ports() {
           </Suspense>
         </>
       )}
+      <Suspense fallback={<Skeleton h="h-56" />}>
+        <SarPanel />
+      </Suspense>
       <Suspense fallback={<Skeleton />}>
         <ShipsTable scenario={scenario} rows={40} />
       </Suspense>

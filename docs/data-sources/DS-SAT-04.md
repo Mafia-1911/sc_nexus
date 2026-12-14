@@ -6,7 +6,7 @@
 |---|---|
 | status | verified |
 | tier | P0 |
-| used by | C4 |
+| used by | C4; Ports & Vessels "Seen from space" panel (F-2, A-155): per pass, AIS-matched (a flag) vs no AIS match (empty flag) |
 | default mode | replay |
 | fallback (two strikes) | synthetic |
 | auth | bearer-token (`GFW_API_TOKEN`) |

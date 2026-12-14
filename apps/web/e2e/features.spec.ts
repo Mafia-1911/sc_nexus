@@ -123,6 +123,22 @@ test("Shipments: carbon statement per leg, printable", async ({ page, browser, b
   await buyer.close();
 });
 
+// F-2 / A-155: radar passes over the anchorage, matched to AIS or not, on real (replayed) data.
+test("Ports: satellite radar passes with the AIS match split", async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
+  await page.context().addCookies([{ name: "scenario", value: "", url: baseURL! }]);
+  await page.goto("/ports");
+  const panel = page.getByTestId("sar-panel");
+  await expect(panel).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("sar-latest")).toContainText("no AIS match");
+  await expect(panel).toContainText("non-commercial");
+  for (const theme of ["light", "dark"] as const) {
+    await setTheme(page, theme);
+    await panel.scrollIntoViewIfNeeded();
+    await panel.screenshot({ path: `${SHOTS}/ports-sar-${theme}.png` });
+  }
+});
+
 // The new views in a scenario (the a11y spec covers the real-data pages): no serious violations.
 for (const scheme of ["light", "dark"] as const) {
   test(`a11y ${scheme}: scenario shipments, tariffs, quality and buyer links`, async ({ page, baseURL }) => {
@@ -132,7 +148,7 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/shipments");
     const href = await page.getByTestId("open-track-link").first().getAttribute("href");
     const carbon = await page.getByTestId("open-carbon-link").first().getAttribute("href");
-    for (const path of ["/shipments", "/tariffs", "/quality", href!, carbon!]) {
+    for (const path of ["/shipments", "/tariffs", "/quality", "/ports", href!, carbon!]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import base64
 import json
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 from uuid import UUID
 
@@ -146,6 +146,32 @@ class PortCallOut(BaseModel):
     quality_flags: list[Any]
     data_mode: str
     source_id: str
+
+
+class SarFlagOut(BaseModel):
+    flag: str
+    detections: int
+
+
+class SarPassOut(BaseModel):
+    """One Sentinel-1 pass over the area (F-2): ships the radar saw, and how many GFW matched to
+    an AIS broadcast. `dark` is None when the rows carry no matching (the synthetic world)."""
+
+    date: date
+    total: int
+    matched: int | None
+    dark: int | None
+    top_flags: list[SarFlagOut]
+
+
+class SarOut(BaseModel):
+    area: str
+    passes: list[SarPassOut]
+    latest: SarPassOut | None
+    dark_share: float | None
+    has_matching: bool
+    licence: str
+    notes: list[str]
 
 
 class ActivityOut(BaseModel):

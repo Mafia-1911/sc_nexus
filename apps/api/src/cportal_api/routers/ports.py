@@ -19,6 +19,7 @@ from cportal_core.models import (
     PortCall,
     PortStateSnapshot,
     PortZone,
+    SatelliteObservation,
     Vessel,
 )
 from fastapi import APIRouter, HTTPException, Query
@@ -34,6 +35,9 @@ from cportal_api.schemas import (
     PortCallOut,
     PortOut,
     PortStateOut,
+    SarFlagOut,
+    SarOut,
+    SarPassOut,
     decode_cursor,
     encode_cursor,
 )
@@ -192,6 +196,77 @@ def port_gates(
     return Envelope(
         data=list(by_day.values()), meta=meta(rows, scope, note="CPA gate in/out report (boxes)")
     )
+
+
+SAR_AREAS = {"BDCGP": "ctg_outer_anchorage"}  # config/areas.yaml
+SAR_LICENCE = "Global Fishing Watch SAR presence (DS-SAT-04), CC BY-NC 4.0: non-commercial"
+
+
+def _sar_pass(acq: datetime, total: int | None, rows: list[Any]) -> SarPassOut:
+    """GFW groups each pass by flag: a flag means the detection matched an AIS vessel; an empty
+    flag means no AIS match ("dark"). Rows with flag None (synthetic) carry no matching."""
+    flags = [r for r in rows if isinstance(r, dict)]
+    known = any(r.get("flag") is not None for r in flags)
+    n = int(total or 0)
+    matched = sum(int(r.get("detections") or 0) for r in flags if r.get("flag"))
+    top = sorted(
+        (SarFlagOut(flag=str(r["flag"]), detections=int(r.get("detections") or 0))
+         for r in flags if r.get("flag")),
+        key=lambda f: -f.detections,
+    )[:5]  # fmt: skip
+    return SarPassOut(
+        date=acq.date(),
+        total=n,
+        matched=matched if known else None,
+        dark=max(n - matched, 0) if known else None,
+        top_flags=top,
+    )
+
+
+@router.get("/ports/{locode}/sar", response_model=Envelope[SarOut])
+def port_sar(
+    locode: str,
+    session: SessionDep,
+    scope: ScopeDep,
+    days: Annotated[int, Query(ge=7, le=366)] = 120,
+) -> Envelope[SarOut]:
+    """F-2: radar (Sentinel-1) ship detections over the anchorage per pass, split into ships GFW
+    matched to an AIS broadcast and ships it could not match ("dark"), from stored rows only."""
+    area = SAR_AREAS.get(locode.upper())
+    if area is None:
+        raise HTTPException(404, f"no SAR area for {locode}")
+    rows = session.scalars(
+        select(SatelliteObservation)
+        .where(
+            SatelliteObservation.area_name == area,
+            SatelliteObservation.sensor == "gfw_sar",
+            scope.rows(SatelliteObservation),
+        )
+        .order_by(SatelliteObservation.acq_ts)
+    ).all()
+    if rows:
+        newest = rows[-1].acq_ts
+        rows = [r for r in rows if r.acq_ts >= newest - timedelta(days=days)]
+    passes = [_sar_pass(r.acq_ts, r.detections_count, list(r.detections or [])) for r in rows]
+    split = [p for p in passes if p.dark is not None]
+    seen = sum(p.total for p in split)
+    out = SarOut(
+        area=area,
+        passes=passes,
+        latest=passes[-1] if passes else None,
+        dark_share=round(sum(p.dark or 0 for p in split) / seen, 3) if seen else None,
+        has_matching=bool(split),
+        licence=SAR_LICENCE,
+        notes=[
+            "Sentinel-1 radar sees ships through cloud and at night; GFW detects vessels "
+            "(roughly over 15 m) and matches them to AIS broadcasts.",
+            "No AIS match does not prove a ship was hiding: it may have had AIS off, been "
+            "too close to others to match, or been a false detection.",
+            "GFW publishes detections about 5 days after the pass.",
+        ],
+    )
+    as_of = rows[-1].acq_ts if rows else None  # the newest pass, not the time of the request
+    return Envelope(data=out, meta=meta(rows, scope, as_of=as_of))
 
 
 @router.get("/ports/{locode}/zones", response_model=Envelope[FeatureCollection])

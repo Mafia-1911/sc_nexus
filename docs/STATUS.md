@@ -5,6 +5,22 @@ required order (problem, solution, demo, AI approach, impact), with an input →
 diagram, a fact sheet tracing every spoken number to its model card, and recording notes. No
 code changed. Before recording: refresh the hosted data or record on `make demo`.
 
+Deploy and feature pass, part 3 (2026-12-14; A-155, A-156):
+- **Deployed:** pushed to `m3-c1`; Render rebuilt the API; the web was deployed with
+  `scripts/deploy_vercel.sh` (Vercel's git-triggered builds fail in seconds; the CLI deploy is
+  the working path). Hosted DB: `make cloud-tariffs` and a forced C5 refresh; checked on the
+  live API (carbon statement, next-10 lots on 46 lines, EU/UK preference to 2032-11-24).
+- **Landing page:** headline "See port delays long before they reach your orders.", the
+  user's intro text, first card "Predicts port dwell time".
+- **Satellite panel (F-2):** "Seen from space" on Ports & Vessels: Sentinel-1 radar detections
+  per pass (GFW, replay to 17 Oct), matched to AIS or not; 63 % of detections had no AIS match
+  over 28 passes. Non-commercial licence on the card.
+- **Carbon speed:** 3–4 queries instead of ~12 (hosted call was 3.3 s).
+- **Not run:** the hosted CPA refresh and its hourly timer (`make cloud-refresh`,
+  `make cloud-refresh-timer`): the permission check blocked them; the user runs them.
+- **Local note:** another project's Postgres holds port 5432, so the local cportal DB is down
+  and DB-backed API tests skip; browser checks ran against the hosted DB read-only.
+
 Feature pass, part 2 (2026-11-30; A-153, A-154):
 - **Next 10 lots (F-6, C5):** Quality Lab shows, for the selected line, how many of its next 10
   lots will fail AQL (distribution, 80 % band, P(at least one)), from the beta-binomial model by

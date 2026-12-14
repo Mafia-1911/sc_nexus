@@ -1574,6 +1574,22 @@
         "title": "Envelope[RouteResult]",
         "type": "object"
       },
+      "Envelope_SarOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SarOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[SarOut]",
+        "type": "object"
+      },
       "Envelope_ShipmentOut_": {
         "properties": {
           "data": {
@@ -6121,6 +6137,138 @@
         "title": "RouteResult",
         "type": "object"
       },
+      "SarFlagOut": {
+        "properties": {
+          "detections": {
+            "title": "Detections",
+            "type": "integer"
+          },
+          "flag": {
+            "title": "Flag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "flag",
+          "detections"
+        ],
+        "title": "SarFlagOut",
+        "type": "object"
+      },
+      "SarOut": {
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "dark_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dark Share"
+          },
+          "has_matching": {
+            "title": "Has Matching",
+            "type": "boolean"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SarPassOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "passes": {
+            "items": {
+              "$ref": "#/components/schemas/SarPassOut"
+            },
+            "title": "Passes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "area",
+          "passes",
+          "latest",
+          "dark_share",
+          "has_matching",
+          "licence",
+          "notes"
+        ],
+        "title": "SarOut",
+        "type": "object"
+      },
+      "SarPassOut": {
+        "description": "One Sentinel-1 pass over the area (F-2): ships the radar saw, and how many GFW matched to\nan AIS broadcast. `dark` is None when the rows carry no matching (the synthetic world).",
+        "properties": {
+          "dark": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dark"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "matched": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched"
+          },
+          "top_flags": {
+            "items": {
+              "$ref": "#/components/schemas/SarFlagOut"
+            },
+            "title": "Top Flags",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "total",
+          "matched",
+          "dark",
+          "top_flags"
+        ],
+        "title": "SarPassOut",
+        "type": "object"
+      },
       "ScenarioOut": {
         "properties": {
           "definition": {
@@ -9284,6 +9432,108 @@
           }
         },
         "summary": "Port Predictions",
+        "tags": [
+          "ports"
+        ]
+      }
+    },
+    "/api/v1/ports/{locode}/sar": {
+      "get": {
+        "description": "F-2: radar (Sentinel-1) ship detections over the anchorage per pass, split into ships GFW\nmatched to an AIS broadcast and ships it could not match (\"dark\"), from stored rows only.",
+        "operationId": "port_sar_api_v1_ports__locode__sar_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locode",
+            "required": true,
+            "schema": {
+              "title": "Locode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 120,
+              "maximum": 366,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Scenario key for synthetic rows; omit for real data only",
+            "in": "query",
+            "name": "scenario",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "baseline",
+              "description": "Scenario key for synthetic rows; omit for real data only",
+              "title": "Scenario"
+            }
+          },
+          {
+            "description": "Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD",
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Real data only: today (default), yesterday, tomorrow or YYYY-MM-DD",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SarOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Port Sar",
         "tags": [
           "ports"
         ]

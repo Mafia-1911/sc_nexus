@@ -442,3 +442,33 @@ class BriefOut(BaseModel):
     title: str
     as_of: AwareDatetime
     lines: list[BriefLine]
+
+
+class ShipmentEstimateIn(BaseModel):
+    """A shipment the user describes (feedback 2026-12-15, A-159): nothing is stored."""
+
+    dest: str = Field(description="C3 place key, e.g. gazipur")
+    qty_teu: int = Field(default=1, ge=1, le=200)
+    reefer: bool = False
+    due: date | None = Field(default=None, description="Needed at the door by this day")
+    ship: str | None = Field(default=None, max_length=80)
+    berth_p50: datetime | None = Field(default=None, description="The listed ship's berth P50")
+    berth_p90: datetime | None = None
+    eta: datetime | None = Field(default=None, description="Or only the ship's ETA at Chattogram")
+
+
+class ShipmentEstimateOut(BaseModel):
+    ship: str | None
+    dest: str
+    basis: str
+    berth_p50: datetime
+    release_p50: datetime
+    inland: dict[str, Any]
+    door_p10: datetime
+    door_p50: datetime
+    door_p90: datetime
+    on_time_prob: float | None
+    due: date | None
+    drivers: list[dict[str, Any]]
+    samples: int
+    notes: list[str]

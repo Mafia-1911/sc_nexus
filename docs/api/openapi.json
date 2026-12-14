@@ -1590,6 +1590,22 @@
         "title": "Envelope[SarOut]",
         "type": "object"
       },
+      "Envelope_ShipmentEstimateOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ShipmentEstimateOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[ShipmentEstimateOut]",
+        "type": "object"
+      },
       "Envelope_ShipmentOut_": {
         "properties": {
           "data": {
@@ -6655,6 +6671,209 @@
         "title": "ShipOut",
         "type": "object"
       },
+      "ShipmentEstimateIn": {
+        "description": "A shipment the user describes (feedback 2026-12-15, A-159): nothing is stored.",
+        "properties": {
+          "berth_p50": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The listed ship's berth P50",
+            "title": "Berth P50"
+          },
+          "berth_p90": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Berth P90"
+          },
+          "dest": {
+            "description": "C3 place key, e.g. gazipur",
+            "title": "Dest",
+            "type": "string"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Needed at the door by this day",
+            "title": "Due"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or only the ship's ETA at Chattogram",
+            "title": "Eta"
+          },
+          "qty_teu": {
+            "default": 1,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Qty Teu",
+            "type": "integer"
+          },
+          "reefer": {
+            "default": false,
+            "title": "Reefer",
+            "type": "boolean"
+          },
+          "ship": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ship"
+          }
+        },
+        "required": [
+          "dest"
+        ],
+        "title": "ShipmentEstimateIn",
+        "type": "object"
+      },
+      "ShipmentEstimateOut": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "berth_p50": {
+            "format": "date-time",
+            "title": "Berth P50",
+            "type": "string"
+          },
+          "dest": {
+            "title": "Dest",
+            "type": "string"
+          },
+          "door_p10": {
+            "format": "date-time",
+            "title": "Door P10",
+            "type": "string"
+          },
+          "door_p50": {
+            "format": "date-time",
+            "title": "Door P50",
+            "type": "string"
+          },
+          "door_p90": {
+            "format": "date-time",
+            "title": "Door P90",
+            "type": "string"
+          },
+          "drivers": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Drivers",
+            "type": "array"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "inland": {
+            "additionalProperties": true,
+            "title": "Inland",
+            "type": "object"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "on_time_prob": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Time Prob"
+          },
+          "release_p50": {
+            "format": "date-time",
+            "title": "Release P50",
+            "type": "string"
+          },
+          "samples": {
+            "title": "Samples",
+            "type": "integer"
+          },
+          "ship": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ship"
+          }
+        },
+        "required": [
+          "ship",
+          "dest",
+          "basis",
+          "berth_p50",
+          "release_p50",
+          "inland",
+          "door_p10",
+          "door_p50",
+          "door_p90",
+          "on_time_prob",
+          "due",
+          "drivers",
+          "samples",
+          "notes"
+        ],
+        "title": "ShipmentEstimateOut",
+        "type": "object"
+      },
       "ShipmentOut": {
         "properties": {
           "cargo_profile": {
@@ -10941,6 +11160,58 @@
         ]
       }
     },
+    "/api/v1/shipments/estimate": {
+      "post": {
+        "description": "Door ETA for an import the user describes (A-159): the ship's berth estimate (or its\nETA), the yard and customs dwell prior, C3's fastest inland plan, the tracker's Monte Carlo.\nReal data only; nothing is stored.",
+        "operationId": "estimate_shipment_api_v1_shipments_estimate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipmentEstimateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ShipmentEstimateOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Estimate Shipment",
+        "tags": [
+          "shipments"
+        ]
+      }
+    },
     "/api/v1/shipments/{shipment_id}": {
       "get": {
         "operationId": "get_shipment_api_v1_shipments__shipment_id__get",
@@ -12330,6 +12601,48 @@
           }
         },
         "summary": "Modelled",
+        "tags": [
+          "traffic"
+        ]
+      }
+    },
+    "/api/v1/traffic/speeds": {
+      "get": {
+        "description": "Road speed by segment on the main corridors now (Mapbox driving-traffic), by band.",
+        "operationId": "speeds_api_v1_traffic_speeds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_str__Any__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Speeds",
         "tags": [
           "traffic"
         ]

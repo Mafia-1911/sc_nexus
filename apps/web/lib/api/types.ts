@@ -830,6 +830,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shipments/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Estimate Shipment
+         * @description Door ETA for an import the user describes (A-159): the ship's berth estimate (or its
+         *     ETA), the yard and customs dwell prior, C3's fastest inland plan, the tracker's Monte Carlo.
+         *     Real data only; nothing is stored.
+         */
+        post: operations["estimate_shipment_api_v1_shipments_estimate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shipments/{shipment_id}": {
         parameters: {
             query?: never;
@@ -1180,6 +1202,26 @@ export interface paths {
          *     corridor (1 = free flow), and the central-Dhaka truck ban when it is in force.
          */
         get: operations["modelled_api_v1_traffic_modelled_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/traffic/speeds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Speeds
+         * @description Road speed by segment on the main corridors now (Mapbox driving-traffic), by band.
+         */
+        get: operations["speeds_api_v1_traffic_speeds_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1843,6 +1885,11 @@ export interface components {
         /** Envelope[SarOut] */
         Envelope_SarOut_: {
             data: components["schemas"]["SarOut"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** Envelope[ShipmentEstimateOut] */
+        Envelope_ShipmentEstimateOut_: {
+            data: components["schemas"]["ShipmentEstimateOut"];
             meta: components["schemas"]["Meta"];
         };
         /** Envelope[ShipmentOut] */
@@ -3566,6 +3613,96 @@ export interface components {
             };
             /** Vessel Id */
             vessel_id: string;
+        };
+        /**
+         * ShipmentEstimateIn
+         * @description A shipment the user describes (feedback 2026-12-15, A-159): nothing is stored.
+         */
+        ShipmentEstimateIn: {
+            /**
+             * Berth P50
+             * @description The listed ship's berth P50
+             */
+            berth_p50?: string | null;
+            /** Berth P90 */
+            berth_p90?: string | null;
+            /**
+             * Dest
+             * @description C3 place key, e.g. gazipur
+             */
+            dest: string;
+            /**
+             * Due
+             * @description Needed at the door by this day
+             */
+            due?: string | null;
+            /**
+             * Eta
+             * @description Or only the ship's ETA at Chattogram
+             */
+            eta?: string | null;
+            /**
+             * Qty Teu
+             * @default 1
+             */
+            qty_teu: number;
+            /**
+             * Reefer
+             * @default false
+             */
+            reefer: boolean;
+            /** Ship */
+            ship?: string | null;
+        };
+        /** ShipmentEstimateOut */
+        ShipmentEstimateOut: {
+            /** Basis */
+            basis: string;
+            /**
+             * Berth P50
+             * Format: date-time
+             */
+            berth_p50: string;
+            /** Dest */
+            dest: string;
+            /**
+             * Door P10
+             * Format: date-time
+             */
+            door_p10: string;
+            /**
+             * Door P50
+             * Format: date-time
+             */
+            door_p50: string;
+            /**
+             * Door P90
+             * Format: date-time
+             */
+            door_p90: string;
+            /** Drivers */
+            drivers: {
+                [key: string]: unknown;
+            }[];
+            /** Due */
+            due: string | null;
+            /** Inland */
+            inland: {
+                [key: string]: unknown;
+            };
+            /** Notes */
+            notes: string[];
+            /** On Time Prob */
+            on_time_prob: number | null;
+            /**
+             * Release P50
+             * Format: date-time
+             */
+            release_p50: string;
+            /** Samples */
+            samples: number;
+            /** Ship */
+            ship: string | null;
         };
         /** ShipmentOut */
         ShipmentOut: {
@@ -5731,6 +5868,48 @@ export interface operations {
             };
         };
     };
+    estimate_shipment_api_v1_shipments_estimate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentEstimateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ShipmentEstimateOut_"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     get_shipment_api_v1_shipments__shipment_id__get: {
         parameters: {
             query?: {
@@ -6449,6 +6628,44 @@ export interface operations {
                 /** @description Dhaka hour; default now */
                 hour?: number | null;
             };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_dict_str__Any__"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    speeds_api_v1_traffic_speeds_get: {
+        parameters: {
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;

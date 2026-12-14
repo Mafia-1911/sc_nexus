@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CopyLink } from "@/components/copy-link";
 import { DataBadge } from "@/components/data-badge";
 import { ErrorNote } from "@/components/kpi-strip";
+import { EstimateForm, type PlaceOption, type ShipOption } from "@/components/shipments/estimate-form";
 import { Card, CardHeader } from "@/components/ui/card";
 import { api } from "@/lib/api/server";
 import { titled } from "@/lib/brand";
@@ -15,16 +16,55 @@ export const generateMetadata = () => titled("Shipments");
 
 type Driver = { label: string; hours: number };
 
+/** Ships still to berth first (soonest first), then those alongside (latest first). */
+function berthOrder(ships: ShipOption[], now = Date.now()): ShipOption[] {
+  const t = (s: ShipOption) => Date.parse(s.berth_p50 ?? "");
+  const coming = ships.filter((s) => t(s) >= now).sort((a, b) => t(a) - t(b));
+  const alongside = ships.filter((s) => t(s) < now).sort((a, b) => t(b) - t(a));
+  return [...coming, ...alongside];
+}
+
+/** Real data has no order book: the user describes a shipment instead (A-159). Ships come from
+ *  today's Chattogram list with their berth estimates; destinations from C3's places. */
+async function Estimator() {
+  const client = await api();
+  const [ships, places] = await Promise.all([
+    client.GET("/api/v1/ships", { params: { query: { scenario: "", limit: 300 } } }),
+    client.GET("/api/v1/routes/places"),
+  ]);
+  if (!ships.data || !places.data) return <ErrorNote what="ships and places" />;
+  const options: ShipOption[] = ships.data.data.ships
+    .filter((s) => s.status !== "departed")
+    .map((s) => {
+      const berthed = s.status === "at_berth" && s.berth_ts;
+      return {
+        id: s.call_id,
+        name: s.name ?? `MMSI ${s.mmsi}`,
+        status: s.status,
+        berth_p50: berthed ? s.berth_ts! : (s.dock_estimate ?? null),
+        berth_p90: berthed ? s.berth_ts! : (s.dock_p90 ?? s.dock_estimate ?? null),
+      };
+    })
+    .filter((s) => s.berth_p50);
+  const dests: PlaceOption[] = (places.data.data as { key: string; name: string; kind: string }[])
+    .filter((p) => p.kind !== "port")
+    .map((p) => ({ key: p.key, name: p.name }));
+  return <EstimateForm ships={berthOrder(options)} places={dests} />;
+}
+
 async function ShipmentList() {
   const scenario = await currentScenario();
   if (!scenario) {
     return (
-      <Card>
-        <p className="text-sm text-muted" data-testid="shipments-real">
-          Shipments belong to the scenarios (fictional exporters and buyers): real data has no order book. Pick a scenario in the top bar to see its
-          shipments, their door-to-door arrival estimates and the links you can send to a buyer.
-        </p>
-      </Card>
+      <div className="flex flex-col gap-4">
+        <Estimator />
+        <Card>
+          <p className="text-sm text-muted" data-testid="shipments-real">
+            Real data has no order book, so there is no list of your shipments here yet: estimate one above. The scenarios (top bar) carry fictional
+            exporters and buyers with open shipments, door-to-door estimates and links you can send to a buyer.
+          </p>
+        </Card>
+      </div>
     );
   }
   const client = await api();
@@ -103,7 +143,7 @@ export default function ShipmentsPage() {
     <>
       <h1 className="mb-1 text-xl font-semibold tracking-tight">Shipments</h1>
       <p className="mb-4 text-sm text-muted">When will each shipment reach the buyer&apos;s door, and what is holding it up?</p>
-      <Suspense fallback={<div className="skeleton h-80 w-full" />}>
+      <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-80 w-full" />}>
         <ShipmentList />
       </Suspense>
     </>

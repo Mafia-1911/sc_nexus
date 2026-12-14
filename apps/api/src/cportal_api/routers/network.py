@@ -8,7 +8,7 @@ attributes (quality) ask for the guarded, fictional name (Q-05).
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -22,7 +22,7 @@ from cportal_core.models import (
     Shipment,
     ShipmentLeg,
 )
-from cportal_nexus import carbon
+from cportal_nexus import carbon, estimate
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select
 
@@ -31,7 +31,10 @@ from cportal_api.schemas import (
     DatasetOut,
     DoorEtaOut,
     Envelope,
+    Meta,
     ModelOut,
+    ShipmentEstimateIn,
+    ShipmentEstimateOut,
     ShipmentOut,
 )
 
@@ -53,6 +56,38 @@ def list_shipments(
     rows = session.scalars(q.order_by(Shipment.planned_eta).limit(limit)).all()
     etas = _door_etas(session, [s.id for s in rows])
     return Envelope(data=[_shipment(s, etas.get(s.id)) for s in rows], meta=meta(rows, scope))
+
+
+@router.post(
+    "/shipments/estimate", response_model=Envelope[ShipmentEstimateOut], tags=["shipments"]
+)
+def estimate_shipment(
+    body: ShipmentEstimateIn, session: SessionDep
+) -> Envelope[ShipmentEstimateOut]:
+    """Door ETA for an import the user describes (A-159): the ship's berth estimate (or its
+    ETA), the yard and customs dwell prior, C3's fastest inland plan, the tracker's Monte Carlo.
+    Real data only; nothing is stored."""
+    try:
+        out = estimate.estimate(session, estimate.EstimateIn(**body.model_dump()))
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    session.rollback()  # C3 ran with save=False; make sure nothing lingers
+    return Envelope(
+        data=ShipmentEstimateOut(**out),
+        meta=Meta(
+            mode="live" if body.berth_p50 else "replay",
+            modes={"live" if body.berth_p50 else "replay": 1},
+            sources=["DS-PORT-10", "c4", "c3", "nexus"],
+            as_of=datetime.now(UTC),
+            model_version="nexus-door-eta",
+            note="Estimate: berth from the ship's C4/CPA estimate, yard and customs dwell from a "
+            "prior (not measured), inland from C3. Nothing is stored.",
+        ),
+    )
 
 
 @router.get(

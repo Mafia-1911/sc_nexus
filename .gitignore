@@ -53,3 +53,12 @@ apps/web/public/map/
 docs/screenshots/quality-lab-dark.png
 docs/screenshots/quality-lab-light.png
 docs/screenshots/quality-lot-drawer.png
+
+# Pitch video work (user, 2026-12-15): kept local, never pushed
+video/
+docs/VIDEO_PITCH.md
+docs/VIDEO_SCRIPT.md
+*.mp4
+*.mov
+*.webm
+*.mkv

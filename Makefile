@@ -9,7 +9,8 @@ export DATABASE_URL := postgresql+psycopg://cportal:cportal@localhost:5432/cport
 
 .PHONY: help setup test lint fmt type check probe probe-p0 probe-p1 cards collect-ais ais-report synth-ais \
 	db-local db-local-stop migrate revision ingest seed calibrate api openapi up down seed-docker erd golden golden-walk \
-	worker web-setup web web-check e2e demo road-graph cloud-tariffs
+	worker web-setup web web-check e2e demo road-graph cloud-tariffs \
+	quality-ai-setup quality-demo quality-smoke
 
 help: ## List targets
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -143,3 +144,15 @@ seed-docker: ## Seed the compose database (reference replay + scenarios)
 
 erd: ## Regenerate docs/ERD.md (Mermaid) from the ORM models
 	$(UV) run python -m cportal_core.erd
+
+# Zero-shot quality inspector (teammate's WinCLIP engine, A-160): an optional extra with torch,
+# open-clip and anomalib (~1 GB, CPU wheels). Not in `make setup` or the Render image; a plain
+# `uv sync` (make setup) removes it again, `uv run` keeps it.
+quality-ai-setup: ## Install the optional WinCLIP engine (torch CPU + anomalib) for /quality/zero-shot
+	$(UV) sync --extra quality-ai
+
+quality-demo: ## Gradio demo of the WinCLIP inspector on http://127.0.0.1:7860
+	$(UV) run --extra quality-ai --with gradio python apps/quality_demo/app.py
+
+quality-smoke: ## WinCLIP smoke test on the sample images (→ docs/screenshots/quality_smoke_test.png)
+	$(UV) run --extra quality-ai python scripts/run_quality_smoke_test.py

@@ -176,6 +176,39 @@
         "title": "Body_inspect_api_v1_quality_inspections_post",
         "type": "object"
       },
+      "Body_inspect_api_v1_quality_zero_shot_inspect_post": {
+        "properties": {
+          "category": {
+            "default": "zipper",
+            "description": "zipper (garments) or capsule (pharma)",
+            "title": "Category",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Product image (PNG or JPEG)",
+            "title": "File",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional anomaly threshold override",
+            "title": "Threshold"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_inspect_api_v1_quality_zero_shot_inspect_post",
+        "type": "object"
+      },
       "BrandOut": {
         "properties": {
           "banner": {
@@ -10521,6 +10554,100 @@
           }
         },
         "summary": "Summary",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/v1/quality/zero-shot/info": {
+      "get": {
+        "description": "Model, device and categories of the zero-shot engine (501 when it is not available).",
+        "operationId": "info_api_v1_quality_zero_shot_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_str__Any__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Info",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/v1/quality/zero-shot/inspect": {
+      "post": {
+        "description": "Zero-shot anomaly score, verdict and heatmap for one image. Assistive: a person decides.",
+        "operationId": "inspect_api_v1_quality_zero_shot_inspect_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_inspect_api_v1_quality_zero_shot_inspect_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_dict_str__Any__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Inspect",
         "tags": [
           "quality"
         ]

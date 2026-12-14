@@ -119,6 +119,8 @@ export function RouteMap({ plan }: { plan: Plan | null }) {
   const [live, setLive] = useState<boolean | null>(null);
   const [modelled, setModelled] = useState<Modelled | null>(null);
   const [speeds, setSpeeds] = useState<Speeds | null>(null);
+  // The speeds call can fail (API asleep or older than A-158): then say so, never spin forever.
+  const [speedsFailed, setSpeedsFailed] = useState(false);
   const [mode, setMode] = useState<Traffic>("modelled");
   const [ready, setReady] = useState(false);
 
@@ -136,8 +138,12 @@ export function RouteMap({ plan }: { plan: Plan | null }) {
       if (isLive)
         void fetch("/traffic/speeds")
           .then((r) => (r.ok ? r.json() : null))
-          .then((body) => !gone && setSpeeds(body?.data ?? null))
-          .catch(() => undefined);
+          .then((body) => {
+            if (gone) return;
+            if (body?.data) setSpeeds(body.data);
+            else setSpeedsFailed(true);
+          })
+          .catch(() => !gone && setSpeedsFailed(true));
     });
     return () => {
       gone = true;
@@ -234,6 +240,8 @@ export function RouteMap({ plan }: { plan: Plan | null }) {
                   </li>
                 ))}
               </ul>
+            ) : speedsFailed ? (
+              <p data-testid="speeds-failed">Road speeds unavailable; live congestion lines only</p>
             ) : (
               <p className="flex items-center gap-1.5"><span className="spinner" aria-hidden /> loading road speeds…</p>
             )}

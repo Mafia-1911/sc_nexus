@@ -23,8 +23,8 @@ User feedback pass (2026-12-15; plan, built in this order; A-157…):
    `cportal_c5` clashes with C5, a second `/quality` page, torch + anomalib too heavy for the
    512 MB host). Bring it in renamed, as an optional engine, with its inspector UI.
 
-Done (items 1–7; A-157 spinners, layouts, Studio, HeiGIT, sources, thumbnails; A-158 road
-speeds; A-159 shipment estimate):
+Done (items 1–8; A-157 spinners, layouts, Studio, HeiGIT, sources, thumbnails; A-158 road
+speeds; A-159 shipment estimate; A-160 the teammate's Quality AI):
 - **Checks:** ruff, format, mypy (249 files), import contracts 6 kept; tsc, ESLint; pytest 477
   passed, 107 skipped (DB tests: the local DB cannot start, port 5432 taken). Browser, production
   build against the hosted DB read-only: the new feedback test, Ports SAR, scenario a11y (2), the
@@ -35,6 +35,19 @@ speeds; A-159 shipment estimate):
   legend ("Road speed now").
 - **Speed:** the real fix is the keep-warm monitor (docs/USER_TASKS.md); until then the site
   wakes the API from the landing page.
+- **Item 8, teammate's Quality AI merged (A-160):** origin/main (c9d3bfb) merged into `m3-c1`.
+  Their engine is now `packages/c5_quality` (module `cportal_c5q`), an optional extra:
+  `make quality-ai-setup` (CPU torch + anomalib, ~1 GB), then `make quality-demo` (Gradio) or
+  `make quality-smoke`. The API serves it at `/quality/zero-shot/{info,inspect}` and answers 501
+  without it (Render: `CPORTAL_C5_LIVE=0`). Their inspector sits on the Quality Lab under the
+  gallery: samples, a notice and a disabled run button when the engine is off; data badge and
+  non-commercial (MVTec) badge. Default install and Docker image: no torch (checked with
+  `uv export` and a dry run of the Dockerfile's two `uv sync` steps). Checks: ruff, format,
+  mypy (250 files), import contracts 6 kept, pytest 480 passed / 108 skipped (their engine
+  test skips without the extra), tsc, ESLint, axe clean on the new section in both themes.
+  Not run: the engine itself (not installed here), so their WinCLIP import against the
+  locked anomalib 2.9.1 is unverified. Their e2e (`e2e/quality.spec.ts`) runs only with
+  `E2E_QUALITY_AI=1` and the engine running.
 
 Pitch video script (2026-12-14): `docs/VIDEO_PITCH.md`, the 3-minute hackathon pitch in the
 required order (problem, solution, demo, AI approach, impact), with an input → AI → output

@@ -103,6 +103,44 @@ make calibrate  # port DES vs real marginals
 make erd    # regenerate the ERD from the models
 ```
 
+## Capability C5: zero-shot quality inspector (Universal Quality AI)
+
+Zero-shot visual anomaly detection and defect localization with WinCLIP (`k_shot=0`, ViT-B/16+
+`laion400m_e31`) for export products: zippers (garments) and capsules (pharma), no training images
+needed. Contributed by a teammate (origin/main `c9d3bfb`) and merged as an **optional engine**
+(A-160): torch, open-clip and anomalib (~1 GB of CPU wheels) are not part of `make setup` or the
+Render image, so on the hosted site `/quality/zero-shot/*` answers 501 and the Quality Lab shows
+the sample images only. MVTec AD samples are CC BY-NC-SA 4.0 (non-commercial).
+
+### Run it locally
+
+```bash
+make quality-ai-setup   # uv sync --extra quality-ai (CPU torch; `make setup` removes it again)
+make api                # FastAPI on http://127.0.0.1:8000
+make web                # Next.js on http://127.0.0.1:3000; the inspector is on /quality
+```
+
+The Quality Lab inspector offers the zipper and capsule categories, MVTec AD sample presets or an
+upload, a threshold slider with calibrated defaults (`0.415` zipper, `0.320` capsule), and the
+result: a JET heatmap, the raw anomaly score, the margin to the threshold and severity, with a
+reminder that a person makes the QA call.
+
+### Gradio demo, smoke test and tests
+
+```bash
+make quality-demo       # Gradio on http://127.0.0.1:7860 (gradio is added for that run only)
+make quality-smoke      # visual smoke test on the samples → docs/screenshots/quality_smoke_test.png
+uv run --extra quality-ai pytest tests/test_quality_ai.py -v   # skipped without the extra
+```
+
+The API exposes:
+- `GET /api/v1/quality/zero-shot/info`: model, device, categories and default thresholds.
+- `POST /api/v1/quality/zero-shot/inspect`: a multipart image upload; returns the anomaly score,
+  verdict and a base64 heatmap.
+
+Both answer 501 when the engine is not installed or `CPORTAL_C5_LIVE=0`. Package details:
+[`packages/c5_quality/README.md`](packages/c5_quality/README.md).
+
 ## Names and brand
 
 `CPORTAL_BRAND_NAME` sets the product name. `CPORTAL_NAME_PACK=bd_demo` shows well-known

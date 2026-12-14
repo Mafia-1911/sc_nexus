@@ -664,6 +664,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quality/zero-shot/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Info
+         * @description Model, device and categories of the zero-shot engine (501 when it is not available).
+         */
+        get: operations["info_api_v1_quality_zero_shot_info_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quality/zero-shot/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect
+         * @description Zero-shot anomaly score, verdict and heatmap for one image. Assistive: a person decides.
+         */
+        post: operations["inspect_api_v1_quality_zero_shot_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recommendations": {
         parameters: {
             query?: never;
@@ -1390,6 +1430,25 @@ export interface components {
              * @description JPEG or PNG, ≤ 10 MB
              */
             image: string;
+        };
+        /** Body_inspect_api_v1_quality_zero_shot_inspect_post */
+        Body_inspect_api_v1_quality_zero_shot_inspect_post: {
+            /**
+             * Category
+             * @description zipper (garments) or capsule (pharma)
+             * @default zipper
+             */
+            category: string;
+            /**
+             * File
+             * @description Product image (PNG or JPEG)
+             */
+            file: string;
+            /**
+             * Threshold
+             * @description Optional anomaly threshold override
+             */
+            threshold?: number | null;
         };
         /** BrandOut */
         BrandOut: {
@@ -5456,6 +5515,86 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_dict_str__Any__"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    info_api_v1_quality_zero_shot_info_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_dict_str__Any__"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    inspect_api_v1_quality_zero_shot_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_inspect_api_v1_quality_zero_shot_inspect_post"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -19,6 +19,11 @@ dependencies = [
     "cportal-worker",
 ]
 
+[project.optional-dependencies]
+# Zero-shot WinCLIP inspector (C5, teammate's engine): torch + anomalib, ~1 GB. Never in the
+# default install or the Render image; `make quality-ai-setup` adds it locally (A-160).
+quality-ai = ["cportal-c5-quality"]
+
 [dependency-groups]
 dev = [
     "httpx>=0.27",
@@ -51,6 +56,15 @@ cportal-connectors = { workspace = true }
 cportal-sim = { workspace = true }
 cportal-api = { workspace = true }
 cportal-worker = { workspace = true }
+cportal-c5-quality = { workspace = true }
+# CPU-only PyTorch wheels (D-03: CPU inference) on Linux and Windows; macOS wheels from PyPI.
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.ruff]
 line-length = 100
@@ -68,6 +82,10 @@ allowed-confusables = ["–", "×", "’", "‘", "σ"]
 "db/alembic/versions/*" = ["E501"]
 # Connector classes are single instances whose class attributes are declarative config.
 "packages/connectors/src/cportal_connectors/sources/*" = ["RUF012"]
+# Teammate's WinCLIP demo and smoke script (A-160): long Markdown/HTML and report strings; two
+# trailing spaces are Markdown line breaks.
+"apps/quality_demo/app.py" = ["E501", "W291"]
+"scripts/run_quality_smoke_test.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

@@ -1,4 +1,9 @@
-# STATUS (updated 2026-11-30)
+# STATUS (updated 2026-12-14)
+
+Pitch video script (2026-12-14): `docs/VIDEO_PITCH.md`, the 3-minute hackathon pitch in the
+required order (problem, solution, demo, AI approach, impact), with an input → AI → output
+diagram, a fact sheet tracing every spoken number to its model card, and recording notes. No
+code changed. Before recording: refresh the hosted data or record on `make demo`.
 
 Feature pass, part 2 (2026-11-30; A-153, A-154):
 - **Next 10 lots (F-6, C5):** Quality Lab shows, for the selected line, how many of its next 10

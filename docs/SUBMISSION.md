@@ -83,7 +83,7 @@ team can do it; **Gap** = the project does not do it today.
 | 28 | Data sources | types + details | Yes | 68 sources in `config/sources.yaml`, 43 verified | Tick and paste §4.5 |
 | 29 | Acquisition | methods + details | Yes | REST, WebSocket (AIS), RSS, CPA pages (polite scraper), scheduled jobs, LLM extraction | Tick and paste §4.5 |
 | 30 | Formats, parsing, cleaning, schema | lists + 30–50 chars each | Yes | parsers per source, Pydantic records, JSON Schema from probes | Paste §4.5 |
-| 31 | Storage | targets + details | Yes | Postgres 16 + PostGIS, DuckDB over Parquet (ADR-002, ADR-003) | Tick relational, warehouse; do **not** tick vector or graph (not used) |
+| 31 | Storage | targets + details | Yes | Postgres 16 + PostGIS (ADR-002). ADR-003 plans Parquet + DuckDB for AIS history, but no code writes or reads Parquet yet | Tick relational only; vector, warehouse, lakehouse and graph are not used (pgvector is installed but no vectors are stored) |
 | 32 | Visualisation | tools | Yes (custom) | MapLibre GL, Sigma.js + graphology, own SVG charts | Add as custom entries |
 | 33 | Insights / ML methods | methods + details | Yes | LightGBM, conformal intervals, survival, anomaly detection, beta-binomial, rules | Tick and paste §4.5 |
 | 34 | Pipelines, streaming, outbound | text | Yes | worker schedule, outbox, AIS WebSocket, `{data, meta}` REST API, OpenAPI | Paste §4.5 |
@@ -180,7 +180,7 @@ article at a time, and grounding is enforced by checking every quote against the
 The schema already has a pgvector column for article embeddings, planned for hybrid search.
 
 **Open-source tools:** FastAPI, SQLAlchemy 2, Pydantic v2, Postgres 16 with PostGIS and pgvector,
-DuckDB, LightGBM, scikit-learn, MAPIE, scikit-survival, NetworkX, SciPy, ONNX Runtime,
+LightGBM, scikit-learn, MAPIE, scikit-survival, NetworkX, SciPy, ONNX Runtime,
 searoute, feedparser, APScheduler, Ollama, Next.js, Tailwind, MapLibre GL, Sigma.js, Playwright
 with axe.
 
@@ -222,13 +222,13 @@ gates G0–G3, and a definition of done (tests, lint, types, docs) for every age
 - **Acquisition:** api_pull, rss_feeds, scraper, automated_flow, ai_extraction.
 - **Scrapers used:** a polite HTML scraper for the port authority's public pages: one request at
   a time, a fixed gap and our User-Agent; robots.txt checked.
-- **Formats:** JSON, CSV, HTML, XML, Parquet, YAML, Images.
+- **Formats:** JSON, CSV, HTML, XML, YAML, Images.
 - **Parsers:** one parser per source, tested against saved real samples; feedparser for RSS.
 - **Data cleaning:** unit and time-zone normalisation to UTC, deduplication of syndicated news.
 - **Schema validation:** Pydantic v2 records and JSON Schema inferred from probes; contract tests.
-- **Storage targets:** relational (Postgres 16 + PostGIS), warehouse (DuckDB over Parquet).
-- **Storage details:** One Postgres store with PostGIS geometry; AIS history and raw payloads in
-  Parquet read by DuckDB (ADR-002, ADR-003).
+- **Storage targets:** relational (Postgres 16 + PostGIS).
+- **Storage details:** One Postgres 16 store with PostGIS geometry and lineage columns on every
+  table (ADR-002); raw probe samples kept as files for replay.
 - **Viz tools (custom):** MapLibre GL, Sigma.js, custom SVG charts.
 - **ML methods:** classical_ml, forecasting, anomaly, stats, rule_engine, llm_inference.
 - **ML details:** LightGBM quantile regression with conformal intervals and survival models
@@ -253,6 +253,56 @@ gates G0–G3, and a definition of done (tests, lint, types, docs) for every age
 - **Memory files:** AGENTS.md, CLAUDE.md, handoff.md, docs/STATUS.md, docs/DECISIONS.md, ADRs.
 - **Data and AI provenance:** source cards in `docs/data-sources/`, model cards in
   `docs/model-cards/`, licences tracked per source with non-commercial ones flagged (GFW, MVTec).
+
+### 4.7 Data Lifecycle text fields (Pre-Judgment Basics tab)
+
+The Basics tab of the Pre-Judgment breakdown scores the Data Lifecycle tab's numbered sections.
+Each text below clears its top threshold (80 characters at most).
+
+
+**Section 3**
+
+- **Parsers used:** One parser module per source, each tested against saved real responses: feedparser for RSS news, an HTML parser for the port authority pages, and JSON and CSV readers for the APIs.
+- **Formatters / converters:** Every source is converted into shared Pydantic records (one canonical schema per entity), times are normalised to UTC, and API responses are serialised to JSON in a {data, meta} envelope.
+- **Data cleaning & enrichment:** Syndicated copies of the same news story are collapsed, Dhaka local times are converted to UTC, and place names are resolved through a gazetteer with aliases (Chittagong, Chattogram, Ctg).
+- **Schema validation:** Pydantic v2 records at every boundary, JSON Schema inferred from probe responses, contract tests that replay saved samples, and database check constraints such as is_synthetic matching the data mode.
+
+**Section 5**
+
+- **Dashboards & reports:** Control Tower dashboard with a daily brief, KPI strips on every page, and a printable carbon statement per shipment (saved as PDF from the browser).
+
+**Section 6**
+
+- **AI / ML details:** C4: LightGBM quantile models with conformal intervals and survival models for remaining port time, trained on real port visits. C5: DINOv2 (ONNX) patch features with few-shot nearest-neighbour anomaly scores. C2: rules plus a local Qwen3 4B second opinion.
+- **Non-AI analytics:** Supplier dependency metrics and what-if cascades on a NetworkX graph, ISO 2859-1 sampling plans, a beta-binomial lot risk model, Monte Carlo travel times and SQL aggregations for port KPIs.
+
+**Section 7**
+
+- **Orchestration:** An APScheduler worker runs every job and records it in a jobs table; a Postgres outbox with LISTEN/NOTIFY starts follow-up jobs, for example a new tariff ingest triggers the tariff refresh.
+- **Scheduling / triggers:** Interval jobs: port authority pages every 15 minutes, hourly and daily; each live source on its own interval; outbox sweep every minute; tariff refresh every 6 hours.
+- **Streaming / real-time:** A WebSocket connector for aisstream.io live AIS (it has no Bangladesh coverage, so the corridor uses replayed GFW data) and live map updates pushed to the browser over a socket.
+
+**Section 8**
+
+- **Outbound APIs:** REST API under /api/v1 (FastAPI) with a {data, meta} envelope that carries the data mode and sources, an OpenAPI contract, bearer-token auth, and a typed web client generated from the OpenAPI file.
+- **Webhooks & exports:** Printable carbon statement per shipment and signed read-only buyer tracking links that expire after 30 days. No outbound webhooks yet.
+- **Embeddings / model serving:** Models run in-process on CPU: ONNX Runtime for DINOv2 image scoring, LightGBM forecasts precomputed by the worker, and a local Ollama server for the LLM. No embedding endpoint yet.
+
+**Section 9**
+
+- **Open-source data stack:** Postgres 16 with PostGIS and pgvector, FastAPI, SQLAlchemy and Pydantic, APScheduler for jobs, NetworkX and SciPy for the supplier graph, LightGBM, scikit-learn, MAPIE and scikit-survival for port forecasts, ONNX Runtime for vision, feedparser for news, searoute for sea distances, Ollama for the local LLM, MapLibre GL and Sigma.js for maps and graphs.
+
+**Section 10**
+
+- **Data quality:** Two-strikes rule: a source that fails twice falls back to replay or synthetic data with the same schema. Every data surface shows a LIVE, REPLAY or SYNTHETIC badge, and parser tests run on saved real samples.
+- **Privacy & compliance:** No personal data in the analytics. Accounts keep only name, email and a scrypt password hash; buyer links are signed and expire after 30 days; API keys stay on the server; non-commercial data licences are flagged.
+- **Lineage & observability:** Every table carries lineage columns: source ID, source record ID, data mode, generator version, ingested and available times. Point-in-time features filter on the available time, so backtests cannot see the future.
+- **Cost & performance:** Free tiers and CPU only. Heavy results are precomputed by the worker so API reads stay under 300 ms at p95; the tariff matrix (770 cells) is rebuilt in about 0.3 s.
+
+Leave empty or unticked, because the project does not do them: graph DB, lakehouse or warehouse,
+MCP servers for data access, OCR, speech-to-text, tunnelling tools (unless the team used one).
+The "Vector DB" box is ticked on the portal today: pgvector is installed with an indexed
+embedding column, but no vectors are stored yet, so untick it unless the retrieval feature is built.
 
 ## 5. What the score looks like
 

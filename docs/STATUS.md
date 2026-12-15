@@ -1,5 +1,13 @@
 # STATUS (updated 2026-12-15)
 
+CloudCamp submission prep (2026-12-15; A-162): `docs/SUBMISSION.md` assesses all 41 portal
+criteria (two scores: the 215-point Submission Score and the Pre-Judgment Score), with the
+evidence in the repo and text to paste into the portal; `docs/PROMPTS.md` is the prompt library.
+Honest fill today ≈ 168 / 215 (Master tier); the team's YouTube video adds 10. Real gaps, waiting
+on the user's go-ahead: an MCP server over the read APIs (up to +20), hybrid news search on the
+existing pgvector column (RAG rows), a public `/docs` page (portal-recommended, not scored).
+No code changed; `make check` not run yet (dependency install waits on the user's yes).
+
 Merged PR #3 (Rafee-M:m3-c1, 2026-12-15; A-161): the upstream API exposure clean-up below and
 `docs/VIDEO_SCRIPT_180S.md`. `main.py` takes the PR's version (exact-path `PUBLIC_PATHS` token
 exemption, lint-clean) with `quality_ai` (A-160) kept in the routers; the PR's decision A-148

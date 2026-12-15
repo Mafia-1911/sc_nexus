@@ -304,6 +304,36 @@ MCP servers for data access, OCR, speech-to-text, tunnelling tools (unless the t
 The "Vector DB" box is ticked on the portal today: pgvector is installed with an indexed
 embedding column, but no vectors are stored yet, so untick it unless the retrieval feature is built.
 
+### 4.8 AI-Native Build, Proof and provenance gaps (from the live breakdown, 2026-12-15)
+
+Portal state on 2026-12-15: Pre-Judgment 312/425 (Basics 92/149, AI Detail 184/232, Links 14/17,
+Build Provenance 17/20, Team 5/7); Submission Score 197/215.
+
+Text-only fixes (true today):
+- **Prompt usage** (needs 300+ chars; has 257): paste §4.4.
+- **Evaluation** (needs 80+; has 66): paste §4.4.
+- **AI-DLC frameworks** (1 of 3): also tick `agents_md` and `claude_skills` (`AGENTS.md`,
+  `CLAUDE.md`, skills named in `CLAUDE.md`).
+- **AI-DLC process notes** (two rules, 100+ chars): paste §4.4 notes.
+- **Token-optimisation tools** (3 of 4): `summary_memory` is true (`docs/STATUS.md` and
+  `handoff.md` give each agent session a summary instead of the history).
+- **Other AI notes** (40+): All AI runs on CPU and free tiers: no paid model APIs, a local LLM
+  only (ADR-008), and every model is compared with a simple baseline before it replaces it.
+- **Other data stack notes** (30+): Probe first: every source was called and its raw response
+  saved before the schema was designed; synthetic data reuses the same schemas and is always badged.
+- **Context / memory files** (30+): AGENTS.md, CLAUDE.md, handoff.md, docs/STATUS.md,
+  docs/DECISIONS.md and the ADRs in docs/adr/.
+- **Other links** (1 of 3): the API health check and links to `docs/model-cards/` and `docs/adr/`
+  in the submitted repository.
+
+Claims on the portal that the repository does not back (checked on m3-c1, c101922):
+- **RAG:** four techniques ticked (including contextual RAG, variable chunking and GraphRAG) with
+  architecture notes; worth about 37 Pre-Judgment and 17 Submission points. No retrieval,
+  chunking or embedding code exists; `article.embedding` is never written.
+- **MCP servers built:** none exist (the portal shows 0, which is correct).
+- Team-only facts the repo cannot show: frontend AI builders (5), workflow tools (2), agentic
+  frameworks (3), local runtimes and models (2 each), MCP servers used (3), tunnelling tools (2).
+
 ## 5. What the score looks like
 
 Estimate for the Submission Score with the text above, all of it true of the project today:

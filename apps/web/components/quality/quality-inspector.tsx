@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- preset, uploaded and base64 heatmap images of any size */
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
@@ -19,7 +19,22 @@ import {
 import { DataBadge } from "@/components/data-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardFooter, CardHeader } from "@/components/ui/card";
+import {
+  BROWSER_MODELS,
+  inspectInBrowser,
+  thresholdFor,
+  type BrowserModelKey,
+  type ClipMeta,
+} from "@/lib/quality/browser-clip";
 import { cn } from "@/lib/utils";
+
+/** The teammate's WinCLIP on the API host, or a CLIP model from Hugging Face run in the browser. */
+type ModelChoice = "winclip" | BrowserModelKey;
+
+const DOMAINS: Record<string, string> = {
+  zipper: "Garments & Apparel Hardware",
+  capsule: "Pharmaceuticals & Healthcare",
+};
 
 interface InspectionResponse {
   category: string;
@@ -106,6 +121,40 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<InspectionResponse | null>(null);
   const [viewMode, setViewMode] = useState<"side-by-side" | "heatmap" | "original">("side-by-side");
+  // WinCLIP when the API host runs it; otherwise CLIP from Hugging Face in the browser (A-161).
+  const [model, setModel] = useState<ModelChoice>(engine.available ? "winclip" : "clip-vit-base-patch32");
+  const [download, setDownload] = useState<number | null>(null);
+  const [meta, setMeta] = useState<Partial<Record<BrowserModelKey, ClipMeta>>>({});
+  const inBrowser = model !== "winclip";
+  const browserSpec = BROWSER_MODELS.find((m) => m.key === model);
+  const clipMeta = inBrowser ? meta[model] : undefined;
+  const baseline = inBrowser
+    ? clipMeta
+      ? Math.round(thresholdFor(clipMeta, category) * 1e4) / 1e4
+      : null
+    : DEFAULT_THRESHOLDS[category];
+  const evaluation = clipMeta?.evaluation[category];
+
+  useEffect(() => {
+    if (model === "winclip" || meta[model]) return;
+    let gone = false;
+    fetch(`/c5/clip/${model}.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<ClipMeta>) : null))
+      .then((m) => {
+        if (!gone && m) setMeta((prev) => ({ ...prev, [model]: m }));
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, [model, meta]);
+
+  const chooseModel = (next: ModelChoice) => {
+    setModel(next);
+    setResult(null);
+    setError(null);
+    setOverrideThreshold(false);
+  };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -161,6 +210,38 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
         throw new Error("Please select or upload an image first.");
       }
 
+      if (inBrowser && browserSpec) {
+        // Runs on this machine: the image is never uploaded.
+        const src = URL.createObjectURL(fileToInspect);
+        try {
+          const r = await inspectInBrowser(browserSpec.key, src, category, setDownload);
+          const threshold = overrideThreshold ? customThreshold : r.threshold;
+          const anomalous = r.score >= threshold;
+          setResult({
+            category,
+            domain: DOMAINS[category],
+            anomaly_score: r.score,
+            threshold,
+            is_anomalous: anomalous,
+            verdict: anomalous
+              ? "POSSIBLE ANOMALY — Flagged for QA Review"
+              : "NOMINAL — No Significant Anomaly Detected",
+            severity: anomalous ? (r.score > threshold + 0.05 ? "HIGH" : "MEDIUM") : "LOW",
+            model_name: `${browserSpec.id} (Hugging Face)`,
+            model_mode: "Zero-shot, whole image + 9 windows (WinCLIP-lite)",
+            device: "your browser",
+            latency_ms: r.latencyMs,
+            heatmap_base64: r.overlay,
+            disclaimer:
+              "Assistive screening by a general-purpose model: the heatmap is coarse and relative. A person decides.",
+          });
+        } finally {
+          URL.revokeObjectURL(src);
+          setDownload(null);
+        }
+        return;
+      }
+
       const formData = new FormData();
       formData.append("file", fileToInspect);
       formData.append("category", category);
@@ -202,7 +283,7 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
           <div className="flex items-center gap-2">
             <span className="text-base font-semibold tracking-tight text-text">Universal Quality AI</span>
             <Badge tone="info">Capability C5</Badge>
-            <Badge tone="neutral">Zero-Shot WinCLIP</Badge>
+            <Badge tone="neutral">{inBrowser ? "Zero-shot CLIP · Hugging Face" : "Zero-Shot WinCLIP"}</Badge>
             <DataBadge mode="replay" sources={["DS-VIS-01"]} />
             <Badge tone="warn" title="MVTec AD sample images: CC BY-NC-SA 4.0, non-commercial use only">
               Non-commercial
@@ -213,14 +294,29 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
             Chattogram–Dhaka corridor.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted">
+        <div className="flex flex-col items-start gap-1.5 text-xs text-muted sm:items-end">
+          <label className="flex items-center gap-2">
+            <Cpu className="size-3.5 text-primary" aria-hidden />
+            <span className="font-medium text-text">Model</span>
+            <select
+              value={model}
+              onChange={(e) => chooseModel(e.target.value as ModelChoice)}
+              data-testid="quality-ai-model"
+              className="max-w-[340px] rounded-[var(--radius-control)] border border-border bg-surface px-2 py-1 text-xs text-text"
+            >
+              <option value="winclip" disabled={!engine.available}>
+                WinCLIP ViT-B/16+ · teammate&apos;s
+                {engine.available ? (engine.device ? ` (${engine.device.toUpperCase()})` : "") : " (not found on this host)"}
+              </option>
+              {BROWSER_MODELS.map((m) => (
+                <option key={m.key} value={m.key}>
+                  {m.label} · Hugging Face (in browser)
+                </option>
+              ))}
+            </select>
+          </label>
           <span className="flex items-center gap-1">
-            <Cpu className="size-3.5 text-primary" /> Backbone: OpenAI ViT-B/16+
-            {engine.available && engine.device ? ` on ${engine.device.toUpperCase()}` : null}
-          </span>
-          <span aria-hidden>·</span>
-          <span className="flex items-center gap-1">
-            <Layers className="size-3.5 text-primary" /> k_shot = 0
+            <Layers className="size-3.5 text-primary" aria-hidden /> k_shot = 0 · no training images of the product
           </span>
         </div>
       </div>
@@ -352,7 +448,10 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setOverrideThreshold(!overrideThreshold)}
+                    onClick={() => {
+                      if (!overrideThreshold && baseline !== null) setCustomThreshold(baseline);
+                      setOverrideThreshold(!overrideThreshold);
+                    }}
                     className="text-xs font-semibold text-text underline decoration-primary underline-offset-2"
                   >
                     {overrideThreshold ? "Reset to Baseline" : "Customize"}
@@ -367,8 +466,8 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                     </div>
                     <input
                       type="range"
-                      min="0.2000"
-                      max="0.5500"
+                      min={inBrowser ? "0.0500" : "0.2000"}
+                      max={inBrowser ? "0.9500" : "0.5500"}
                       step="0.0050"
                       value={customThreshold}
                       onChange={(e) => setCustomThreshold(parseFloat(e.target.value))}
@@ -376,10 +475,17 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                       className="w-full accent-primary"
                     />
                     <div className="flex justify-between text-[10px] text-muted">
-                      <span>More Sensitive (0.20)</span>
-                      <span>Less Sensitive (0.55)</span>
+                      <span>More Sensitive ({inBrowser ? "0.05" : "0.20"})</span>
+                      <span>Less Sensitive ({inBrowser ? "0.95" : "0.55"})</span>
                     </div>
                   </div>
+                ) : inBrowser ? (
+                  <p className="mt-1 text-[11px] text-muted">
+                    Baseline: <strong className="text-text">{baseline ?? "…"}</strong>{" "}
+                    {evaluation
+                      ? `(tuned on ${evaluation.images} labelled ${category} images).`
+                      : "(no labelled images of this product: the mean of the tuned products)."}
+                  </p>
                 ) : (
                   <p className="mt-1 text-[11px] text-muted">
                     Using calibrated baseline: <strong className="text-text">{DEFAULT_THRESHOLDS[category]}</strong>{" "}
@@ -392,11 +498,11 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
               <button
                 type="button"
                 onClick={runInspection}
-                disabled={!engine.available || isLoading || (!selectedFile && !previewUrl)}
+                disabled={(!inBrowser && !engine.available) || isLoading || (!selectedFile && !previewUrl)}
                 data-testid="quality-ai-run"
                 className="mt-1 flex w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-primary py-2.5 text-xs font-semibold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-50"
               >
-                {!engine.available ? (
+                {!inBrowser && !engine.available ? (
                   <>
                     <FileSearch className="size-4" />
                     <span>Engine not running on this host</span>
@@ -404,7 +510,13 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                 ) : isLoading ? (
                   <>
                     <span className="spinner" aria-hidden />
-                    <span>Running WinCLIP Zero-Shot Inference...</span>
+                    <span>
+                      {!inBrowser
+                        ? "Running WinCLIP Zero-Shot Inference..."
+                        : download !== null && download < 100
+                          ? `Downloading ${browserSpec?.label} from Hugging Face: ${download} %`
+                          : `Running ${browserSpec?.label} in your browser…`}
+                    </span>
                   </>
                 ) : (
                   <>
@@ -419,16 +531,44 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
 
         {/* Right Column: Visual Inspection & Anomaly Heatmap (7 cols) */}
         <div className="flex flex-col gap-5 lg:col-span-7">
-          {!engine.available && (
+          {(!engine.available || inBrowser) && (
             <div
               className="flex items-start gap-3 rounded-[var(--radius-card)] border border-info/40 bg-[color-mix(in_srgb,var(--info)_8%,var(--surface))] p-3 text-xs text-text"
               data-testid="quality-ai-engine"
             >
               <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
-              <div>
-                The WinCLIP engine runs where it is installed (<code>make quality-ai-setup</code>; it needs about 2 GB of
-                libraries and 1.5 GB of memory). This host has 512 MB, so the hosted site shows the sample images only.
-                {engine.note ? <span className="mt-1 block text-muted">{engine.note}</span> : null}
+              <div className="flex flex-col gap-1">
+                {!engine.available ? (
+                  <span>
+                    The teammate&apos;s WinCLIP engine was not found on this host (it needs about 2 GB of libraries and
+                    1.5 GB of memory; <code>make quality-ai-setup</code> installs it locally).
+                  </span>
+                ) : null}
+                {inBrowser && browserSpec ? (
+                  <span data-testid="quality-ai-browser">
+                    {!engine.available ? "Using " : "Running "}
+                    <a
+                      href={`https://huggingface.co/${browserSpec.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium underline decoration-primary underline-offset-2"
+                    >
+                      {browserSpec.id}
+                    </a>{" "}
+                    from Hugging Face in your browser instead: about {browserSpec.sizeMb} MB downloads once, and your image
+                    never leaves this machine. MIT licence.
+                  </span>
+                ) : null}
+                {inBrowser ? (
+                  <span className="text-muted" data-testid="quality-ai-eval">
+                    {evaluation
+                      ? `On ${evaluation.images} labelled MVTec AD ${category} test images: AUROC ${evaluation.auroc_combined.toFixed(2)} (our few-shot model on the same images: ${evaluation.auroc_few_shot_bank.toFixed(2)}).`
+                      : clipMeta
+                        ? `Not evaluated on ${category} images (no labelled ${category} images here); expect a coarse screen.`
+                        : null}
+                  </span>
+                ) : null}
+                {!engine.available && engine.note ? <span className="text-muted">{engine.note}</span> : null}
               </div>
             </div>
           )}
@@ -505,7 +645,7 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                   )}
                   <div>
                     <div className="font-semibold text-xs tracking-tight">{result.verdict}</div>
-                    <div className="text-[11px] opacity-80">
+                    <div className="text-[11px] text-text">
                       Severity: <strong>{result.severity}</strong> &bull; Score:{" "}
                       <strong>{result.anomaly_score.toFixed(4)}</strong> (Threshold: {result.threshold.toFixed(4)})
                     </div>
@@ -546,7 +686,9 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                       </div>
 
                       <div className="flex flex-col items-center gap-1.5">
-                        <span className="text-[11px] font-medium text-muted">Defect Localization (JET Colormap)</span>
+                        <span className="text-[11px] font-medium text-muted">
+                          {inBrowser ? "Where it looks damaged (coarse, relative)" : "Defect Localization (JET Colormap)"}
+                        </span>
                         <div className="relative aspect-square w-full overflow-hidden rounded-[var(--radius-control)] border border-border bg-surface">
                           <img
                             src={heatmapSrc}
@@ -584,7 +726,7 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                     <img src={previewUrl} alt="Preview" className="size-full object-contain" />
                   </div>
                   <span className="text-xs text-muted">
-                    {engine.available ? (
+                    {engine.available || inBrowser ? (
                       <>
                         Image loaded. Click <strong>&quot;Run Zero-Shot Quality Inspection&quot;</strong> to evaluate.
                       </>
@@ -609,7 +751,7 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                   <div className="mt-0.5 text-base font-mono font-bold text-text">
                     {result.anomaly_score.toFixed(4)}
                   </div>
-                  <span className="text-[10px] text-muted">Cosine distance</span>
+                  <span className="text-[10px] text-muted">{inBrowser ? "P(damaged): image + windows" : "WinCLIP score"}</span>
                 </div>
 
                 <div className="rounded-[var(--radius-control)] border border-border bg-surface-2 p-2.5">
@@ -626,8 +768,7 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                   <span className="text-[10px] uppercase font-semibold text-muted">Margin</span>
                   <div
                     className={cn(
-                      "mt-0.5 text-base font-mono font-bold",
-                      result.anomaly_score >= result.threshold ? "text-warn" : "text-ok",
+                      "mt-0.5 text-base font-mono font-bold text-text",
                     )}
                   >
                     {(result.anomaly_score - result.threshold >= 0 ? "+" : "") +
@@ -641,7 +782,7 @@ export function QualityInspector({ engine }: { engine: EngineStatus }) {
                   <div className="mt-0.5 text-base font-mono font-bold text-text">
                     {result.latency_ms.toFixed(0)} ms
                   </div>
-                  <span className="text-[10px] text-muted">Zero-shot CPU</span>
+                  <span className="text-[10px] text-muted">{inBrowser ? "In your browser" : "Zero-shot CPU"}</span>
                 </div>
               </div>
             )}

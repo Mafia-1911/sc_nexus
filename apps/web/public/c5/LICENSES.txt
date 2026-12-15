@@ -15,3 +15,10 @@ gallery/stitch
   StitchNet stitching-defect images. CC BY 4.0.
 
 Source cards: docs/data-sources/DS-VIS-01.md, DS-VIS-02.md, DS-VIS-04.md.
+
+clip/clip-vit-base-patch32.json, clip/clip-vit-base-patch16.json
+  Text embeddings of the WinCLIP-style prompts, computed by scripts/c5-clip.mjs with
+  Xenova/clip-vit-base-patch32 and Xenova/clip-vit-base-patch16 (ONNX ports of OpenAI CLIP,
+  MIT licence, https://huggingface.co/Xenova). The evaluation figures in them were measured
+  on the MVTec AD thumbnails above (CC BY-NC-SA 4.0, non-commercial). The browser downloads
+  the vision model from Hugging Face; the images stay on the user's machine.

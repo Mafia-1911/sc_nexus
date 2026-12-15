@@ -1025,6 +1025,108 @@
         "title": "ComponentOut",
         "type": "object"
       },
+      "Concentration": {
+        "properties": {
+          "hhi": {
+            "description": "Herfindahl-Hirschman index, 0-10,000",
+            "title": "Hhi",
+            "type": "number"
+          },
+          "hs": {
+            "title": "Hs",
+            "type": "string"
+          },
+          "industry": {
+            "title": "Industry",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "sectors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sectors",
+            "type": "array"
+          },
+          "single_country": {
+            "title": "Single Country",
+            "type": "boolean"
+          },
+          "suppliers": {
+            "title": "Suppliers",
+            "type": "integer"
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierShare"
+            },
+            "title": "Top",
+            "type": "array"
+          },
+          "top1_share": {
+            "title": "Top1 Share",
+            "type": "number"
+          },
+          "top3_share": {
+            "title": "Top3 Share",
+            "type": "number"
+          },
+          "total_usd": {
+            "title": "Total Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hs",
+          "label",
+          "industry",
+          "total_usd",
+          "suppliers",
+          "top",
+          "hhi",
+          "top1_share",
+          "top3_share",
+          "single_country",
+          "sectors"
+        ],
+        "title": "Concentration",
+        "type": "object"
+      },
+      "Coverage": {
+        "properties": {
+          "market_reporters": {
+            "title": "Market Reporters",
+            "type": "integer"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "supplier_reporters": {
+            "title": "Supplier Reporters",
+            "type": "integer"
+          },
+          "years": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "partners per latest year used",
+            "title": "Years",
+            "type": "object"
+          }
+        },
+        "required": [
+          "supplier_reporters",
+          "market_reporters",
+          "years",
+          "rows"
+        ],
+        "title": "Coverage",
+        "type": "object"
+      },
       "CriticalOut": {
         "properties": {
           "items": {
@@ -1717,6 +1819,38 @@
           "meta"
         ],
         "title": "Envelope[SupplyGraphOut]",
+        "type": "object"
+      },
+      "Envelope_TradeNetworkView_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TradeNetworkView"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[TradeNetworkView]",
+        "type": "object"
+      },
+      "Envelope_TradeWhatIfOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TradeWhatIfOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[TradeWhatIfOut]",
         "type": "object"
       },
       "Envelope_Union_PortStateOut__NoneType__": {
@@ -3083,6 +3217,55 @@
         "title": "GraphNodeOut",
         "type": "object"
       },
+      "InputHit": {
+        "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierShare"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "annual_from_country_usd": {
+            "title": "Annual From Country Usd",
+            "type": "number"
+          },
+          "country_share": {
+            "title": "Country Share",
+            "type": "number"
+          },
+          "hs": {
+            "title": "Hs",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lost_usd": {
+            "title": "Lost Usd",
+            "type": "number"
+          },
+          "sectors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hs",
+          "label",
+          "annual_from_country_usd",
+          "country_share",
+          "lost_usd",
+          "sectors",
+          "alternatives"
+        ],
+        "title": "InputHit",
+        "type": "object"
+      },
       "ItemOut": {
         "properties": {
           "category": {
@@ -3957,79 +4140,6 @@
           "changes"
         ],
         "title": "MarketDetailOut",
-        "type": "object"
-      },
-      "MarketOut": {
-        "properties": {
-          "code": {
-            "title": "Code",
-            "type": "string"
-          },
-          "current_measures": {
-            "title": "Current Measures",
-            "type": "integer"
-          },
-          "data_mode": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data Mode"
-          },
-          "last_fetched_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Fetched At"
-          },
-          "live_source": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "DS-ID of the live schedule, if any",
-            "title": "Live Source"
-          },
-          "mfn_year": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Year of the newest reported MFN average (WITS) for this market",
-            "title": "Mfn Year"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "name",
-          "live_source",
-          "last_fetched_at",
-          "data_mode",
-          "current_measures"
-        ],
-        "title": "MarketOut",
         "type": "object"
       },
       "MatrixOut": {
@@ -5174,7 +5284,7 @@
           },
           "markets": {
             "items": {
-              "$ref": "#/components/schemas/MarketOut"
+              "$ref": "#/components/schemas/cportal_c6__schemas__MarketOut"
             },
             "title": "Markets",
             "type": "array"
@@ -6443,6 +6553,97 @@
         "title": "SchemeOut",
         "type": "object"
       },
+      "SectorOut": {
+        "properties": {
+          "exports_usd": {
+            "title": "Exports Usd",
+            "type": "number"
+          },
+          "hs": {
+            "title": "Hs",
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "markets": {
+            "title": "Markets",
+            "type": "integer"
+          },
+          "top_market": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Market"
+          },
+          "top_market_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Market Share"
+          }
+        },
+        "required": [
+          "hs",
+          "label",
+          "exports_usd",
+          "markets",
+          "top_market",
+          "top_market_share",
+          "inputs"
+        ],
+        "title": "SectorOut",
+        "type": "object"
+      },
+      "SectorStake": {
+        "properties": {
+          "exports_in_window_usd": {
+            "title": "Exports In Window Usd",
+            "type": "number"
+          },
+          "hs": {
+            "title": "Hs",
+            "type": "string"
+          },
+          "inputs_hit": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Inputs Hit",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hs",
+          "label",
+          "exports_in_window_usd",
+          "inputs_hit"
+        ],
+        "title": "SectorStake",
+        "type": "object"
+      },
       "ShipOut": {
         "properties": {
           "arrival_ts": {
@@ -7217,6 +7418,89 @@
         "title": "SpcOut",
         "type": "object"
       },
+      "SupplierOut": {
+        "properties": {
+          "inputs": {
+            "title": "Inputs",
+            "type": "integer"
+          },
+          "iso3": {
+            "title": "Iso3",
+            "type": "string"
+          },
+          "lpi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lpi"
+          },
+          "lpi_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lpi Year"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share_of_inputs": {
+            "title": "Share Of Inputs",
+            "type": "number"
+          },
+          "value_usd": {
+            "title": "Value Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "iso3",
+          "name",
+          "value_usd",
+          "share_of_inputs",
+          "inputs"
+        ],
+        "title": "SupplierOut",
+        "type": "object"
+      },
+      "SupplierShare": {
+        "properties": {
+          "iso3": {
+            "title": "Iso3",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "value_usd": {
+            "title": "Value Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "iso3",
+          "name",
+          "value_usd",
+          "share"
+        ],
+        "title": "SupplierShare",
+        "type": "object"
+      },
       "SupplyGraphOut": {
         "properties": {
           "edges": {
@@ -7241,6 +7525,258 @@
         "title": "SupplyGraphOut",
         "type": "object"
       },
+      "TradeEvent": {
+        "properties": {
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "When"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "severity",
+          "when",
+          "countries",
+          "url"
+        ],
+        "title": "TradeEvent",
+        "type": "object"
+      },
+      "TradeLink": {
+        "properties": {
+          "kind": {
+            "description": "flow: real USD; uses: input \u2192 sector mapping (no value)",
+            "enum": [
+              "flow",
+              "uses"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "value_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Usd"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "kind"
+        ],
+        "title": "TradeLink",
+        "type": "object"
+      },
+      "TradeNetworkView": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "caveats": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Caveats",
+            "type": "array"
+          },
+          "concentration": {
+            "items": {
+              "$ref": "#/components/schemas/Concentration"
+            },
+            "title": "Concentration",
+            "type": "array"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/TradeEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/TradeLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "markets": {
+            "items": {
+              "$ref": "#/components/schemas/cportal_c1__trade__MarketOut"
+            },
+            "title": "Markets",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/TradeNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/SectorOut"
+            },
+            "title": "Sectors",
+            "type": "array"
+          },
+          "suppliers": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierOut"
+            },
+            "title": "Suppliers",
+            "type": "array"
+          },
+          "totals": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Totals",
+            "type": "object"
+          }
+        },
+        "required": [
+          "available",
+          "totals",
+          "nodes",
+          "links",
+          "concentration",
+          "suppliers",
+          "markets",
+          "sectors",
+          "coverage",
+          "caveats",
+          "events"
+        ],
+        "title": "TradeNetworkView",
+        "type": "object"
+      },
+      "TradeNode": {
+        "properties": {
+          "hs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hs"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "iso3": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iso3"
+          },
+          "kind": {
+            "enum": [
+              "supplier",
+              "input",
+              "sector",
+              "market"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value_usd": {
+            "title": "Value Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "value_usd"
+        ],
+        "title": "TradeNode",
+        "type": "object"
+      },
       "TradeNoticeKind": {
         "enum": [
           "tariff_modification",
@@ -7250,6 +7786,94 @@
         ],
         "title": "TradeNoticeKind",
         "type": "string"
+      },
+      "TradeWhatIfIn": {
+        "properties": {
+          "country": {
+            "description": "ISO3 of the supplier",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Country",
+            "type": "string"
+          },
+          "days": {
+            "default": 30,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "pct": {
+            "default": 100.0,
+            "description": "share of its supply lost",
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "country"
+        ],
+        "title": "TradeWhatIfIn",
+        "type": "object"
+      },
+      "TradeWhatIfOut": {
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/InputHit"
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "lost_usd": {
+            "title": "Lost Usd",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "number"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/SectorStake"
+            },
+            "title": "Sectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "country",
+          "name",
+          "pct",
+          "days",
+          "lost_usd",
+          "inputs",
+          "sectors",
+          "notes"
+        ],
+        "title": "TradeWhatIfOut",
+        "type": "object"
       },
       "VesselInPortOut": {
         "properties": {
@@ -7653,6 +8277,115 @@
           "disruptions"
         ],
         "title": "WhatIfRequest",
+        "type": "object"
+      },
+      "cportal_c1__trade__MarketOut": {
+        "properties": {
+          "by_sector": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "By Sector",
+            "type": "object"
+          },
+          "iso3": {
+            "title": "Iso3",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "value_usd": {
+            "title": "Value Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "iso3",
+          "name",
+          "value_usd",
+          "share",
+          "by_sector"
+        ],
+        "title": "MarketOut",
+        "type": "object"
+      },
+      "cportal_c6__schemas__MarketOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "current_measures": {
+            "title": "Current Measures",
+            "type": "integer"
+          },
+          "data_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Mode"
+          },
+          "last_fetched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Fetched At"
+          },
+          "live_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "DS-ID of the live schedule, if any",
+            "title": "Live Source"
+          },
+          "mfn_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Year of the newest reported MFN average (WITS) for this market",
+            "title": "Mfn Year"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "live_source",
+          "last_fetched_at",
+          "data_mode",
+          "current_measures"
+        ],
+        "title": "MarketOut",
         "type": "object"
       }
     }
@@ -12624,6 +13357,100 @@
         "summary": "Product",
         "tags": [
           "tariffs"
+        ]
+      }
+    },
+    "/api/v1/trade-network": {
+      "get": {
+        "description": "Suppliers \u2192 inputs \u2192 Bangladesh's export sectors \u2192 markets, the concentration of each\ninput, and recent real disruption events in the main supplier countries.",
+        "operationId": "trade_network_api_v1_trade_network_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_TradeNetworkView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Trade Network",
+        "tags": [
+          "trade-network"
+        ]
+      }
+    },
+    "/api/v1/trade-network/whatif": {
+      "post": {
+        "description": "One supplier country loses part of its supply to Bangladesh for some days: the input\nvalue lost, who else supplies each input, and the exports of the sectors that use them.",
+        "operationId": "trade_what_if_api_v1_trade_network_whatif_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TradeWhatIfIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_TradeWhatIfOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Trade What If",
+        "tags": [
+          "trade-network"
         ]
       }
     },

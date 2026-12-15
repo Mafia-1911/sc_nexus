@@ -41,6 +41,7 @@ from cportal_api.routers import (
     ships,
     sources,
     tariffs,
+    trade_network,
     traffic,
 )
 from cportal_api.schemas import BrandOut, Problem
@@ -216,6 +217,7 @@ def create_app() -> FastAPI:
         port_live,
         brief,
         tariffs,
+        trade_network,
     )
 
     for module in routers:

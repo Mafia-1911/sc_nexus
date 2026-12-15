@@ -314,7 +314,10 @@ DS-TRADE-01:
   licence: UN Comtrade terms (free; cite UN Comtrade)
   bd_coverage: "**Bangladesh last self-reported in 2018.** Mirror data works: 2024 India→BD cotton (HS 52) $2.70 B, China→BD cotton $2.28 B, knitted fabric (60) $1.98 B, staple fibre (55) $1.56 B, filament (54) $1.50 B; India→BD antibiotics (2941) $91.7 M, heterocyclics (2933) $89.0 M"
   failure_modes: bad key → 401 with JSON message; bad commodity → 200 with empty data (no error); keyless preview for BD 2023 → empty
-  mapping: trade_flow(reporter, partner, hs, year, flow, value_usd, net_wgt_kg, is_mirror) for C1 priors
+  mapping: trade_flow(reporter, partner, hs, year, flow, value_usd, net_wgt_kg, is_mirror) for C1 priors and C1's real trade network (A-162)
+  limits_observed: "2026-12-15: the stored key got 401 on the keyed `get` endpoint (it worked on 2026-10-25), so the mirror fetch uses the keyless public preview (≤ 500 rows, one year per call; calls at the cap are split by HS code). 1,950 rows: 2023 and 2024, 157 reporters (90 supplying inputs, 157 buying)"
+  quirks: "mirror flows only (partner-reported); the reporter's `X` is a shipment to Bangladesh, `M` a purchase from it; country groups (isGroup) skipped; totals only (motCode 0, customsCode C00, partner2Code 0)"
+  next: "`python -m cportal_connectors.trade_cli fetch` refreshes the samples, then `uv run ingest --replay DS-TRADE-01 DS-TRADE-03`; a new key from comtradedeveloper.un.org would lift the 500-row cap"
 
 DS-TRADE-02:
   signup: none

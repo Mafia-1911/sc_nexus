@@ -185,6 +185,42 @@ test("Ports: satellite radar passes with the AIS match split", async ({ page, ba
   }
 });
 
+test("Quality Lab: model picker with CLIP from Hugging Face in the browser (A-161)", async ({ page }) => {
+  await page.goto("/quality");
+  const pick = page.getByTestId("quality-ai-model");
+  await expect(pick).toBeVisible({ timeout: 60_000 });
+  await pick.selectOption("clip-vit-base-patch32");
+  await expect(page.getByTestId("quality-ai-browser")).toContainText("Xenova/clip-vit-base-patch32");
+  await expect(page.getByTestId("quality-ai-run")).toBeEnabled();
+  await page.getByRole("button", { name: /Capsule/ }).first().click();
+  // The evaluation on labelled capsule images, from public/c5/clip (scripts/c5-clip.mjs).
+  await expect(page.getByTestId("quality-ai-eval")).toContainText("AUROC");
+});
+
+// C1 on real data: UN Comtrade mirror flows, no scenario needed; light and dark, axe clean.
+test("Supplier Network on real trade data: Sankey, concentration and a what-if (A-162)", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/network");
+  await expect(page.getByTestId("trade-sankey")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("trade-concentration")).toContainText("HHI");
+  await expect(page.locator("[data-mode=replay]").first()).toBeVisible();
+  const result = page.getByTestId("trade-whatif-result");
+  await expect(result).toContainText("would not arrive", { timeout: 30_000 });
+  const pick = page.getByTestId("trade-whatif-country");
+  await pick.selectOption({ index: 1 });
+  const name = (await pick.locator("option:checked").innerText()).split(" (")[0];
+  await expect(result).toContainText(`from ${name} would not arrive`, { timeout: 30_000 });
+  for (const theme of ["light", "dark"] as const) {
+    await setTheme(page, theme);
+    await page.mouse.move(0, 0);
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(bad, bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`).join("; ")).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+    await page.screenshot({ path: `${SHOTS}/network_trade_${theme}.png`, fullPage: true });
+  }
+});
+
 // The new views in a scenario (the a11y spec covers the real-data pages): no serious violations.
 for (const scheme of ["light", "dark"] as const) {
   test(`a11y ${scheme}: scenario shipments, tariffs, quality and buyer links`, async ({ page, baseURL }) => {

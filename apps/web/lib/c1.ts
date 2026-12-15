@@ -11,6 +11,12 @@ export type WhatIf = S["WhatIfOut"];
 export type WhatIfRequest = S["WhatIfRequest"];
 export type DisruptionIn = S["DisruptionIn"];
 export type Meta = S["Meta"];
+// Real trade-dependency network from UN Comtrade mirror flows (A-162).
+export type TradeNetwork = S["TradeNetworkView"];
+export type TradeNode = S["TradeNode"];
+export type TradeLink = S["TradeLink"];
+export type TradeWhatIf = S["TradeWhatIfOut"];
+export type TradeWhatIfIn = S["TradeWhatIfIn"];
 
 export type Metric = "dominance" | "downstream" | "tts_gap" | "risk";
 export const METRICS: { key: Metric; label: string }[] = [

@@ -27,7 +27,11 @@ class WorldBank(Connector):
     ds_id = "DS-TRADE-03"
     title = "World Bank Indicators API v2"
     live_every_min = 1440
-    parsers = {"indicators_bgd.json": parse_worldbank_indicators}
+    # lpi_partners: LPI of Bangladesh's main trade partners for C1's trade network (A-162).
+    parsers = {
+        "indicators_bgd.json": parse_worldbank_indicators,
+        "lpi_partners.json": parse_worldbank_indicators,
+    }
     record_types = (CountryIndicatorRecord,)
     field_notes = {
         "indicators_bgd:value": FieldNote("per indicator", "Annual value; null when not reported"),

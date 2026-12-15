@@ -1,0 +1,73 @@
+{
+  "method": "GET",
+  "url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
+  "calls": [
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "M",
+        "period": "2024",
+        "cmdCode": "61",
+        "includeDesc": "true"
+      },
+      "rows": 138
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "M",
+        "period": "2024",
+        "cmdCode": "62",
+        "includeDesc": "true"
+      },
+      "rows": 132
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "M",
+        "period": "2024",
+        "cmdCode": "63,3004",
+        "includeDesc": "true"
+      },
+      "rows": 232
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "M",
+        "period": "2023",
+        "cmdCode": "61",
+        "includeDesc": "true"
+      },
+      "rows": 152
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "M",
+        "period": "2023",
+        "cmdCode": "62",
+        "includeDesc": "true"
+      },
+      "rows": 151
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "M",
+        "period": "2023",
+        "cmdCode": "63,3004",
+        "includeDesc": "true"
+      },
+      "rows": 251
+    }
+  ],
+  "headers": {
+    "user-agent": "Cportal/0.1.0 (Supply Chain Nexus research prototype)"
+  },
+  "captured_at": "2026-12-14T23:46:15.258700+00:00",
+  "status": 200,
+  "transformed": true,
+  "note": "Merged keyless preview calls (\u2264 500 rows, one year each); rows unchanged. Partner-reported imports from Bangladesh."
+}

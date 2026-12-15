@@ -1,10 +1,21 @@
-"""DS-TRADE-01 · UN Comtrade API: Bangladesh import dependencies by HS code and partner."""
+"""DS-TRADE-01 · UN Comtrade API: Bangladesh import dependencies by HS code and partner.
+
+Bangladesh reports nothing for 2022-2024, so C1's real trade network (A-162) uses mirror flows:
+what partners report shipping to Bangladesh (inputs) and buying from it (outputs). The samples
+`mirror_inputs_to_bgd.json` and `mirror_outputs_from_bgd.json` are written by
+`python -m cportal_connectors.trade_cli fetch` and replayed into `trade_flow`.
+"""
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
+from cportal_core.enums import TradeFlowDirection
+from cportal_core.schemas.records import Record, TradeFlowRecord
+
 from cportal_connectors.base import Connector, FieldNote, ProbeCall
+from cportal_connectors.canonical import ParseContext
 from cportal_connectors.harness import ProbeContext
 
 DATA = "https://comtradeapi.un.org/data/v1"
@@ -14,12 +25,70 @@ FILES = "https://comtradeapi.un.org/files/v1/app/reference"
 # Pharma inputs: heterocyclic compounds 2933, antibiotics 2941, medicaments 3004.
 GARMENT = "52,54,55,60"
 PHARMA = "2933,2941,3004"
+# Keyless public preview: the keyed `get` endpoint answered 401 for the stored key on 2026-12-15
+# (it worked at the 2026-10-25 probe). Same records, but at most 500 rows and one year per call,
+# so the mirror calls are grouped to stay under the cap.
+PREVIEW = f"{PUBLIC}/preview/C/A/HS"
+BGD_M49 = 50
+INPUT_GROUPS = ("52,54,55,60", "3204,9606,9607,8452", "2941,2933,2936", "2937,3002,3004")
+OUTPUT_GROUPS = ("61", "62", "63,3004")
+FLOWS = {"X": TradeFlowDirection.EXPORT, "M": TradeFlowDirection.IMPORT}
+
+
+def _amount(value: Any, *, allow_zero: bool) -> float | None:
+    if not isinstance(value, int | float) or value < 0 or (value == 0 and not allow_zero):
+        return None
+    return float(value)
+
+
+def parse_mirror(body: bytes, ctx: ParseContext) -> list[Record]:
+    """Partner-reported flows with Bangladesh (`{"data": [...], "groups": [...]}`, merged preview
+    calls). Totals only (all modes, no second partner); country groups and blank values skipped.
+    The flow is the reporter's: `export` = shipped to Bangladesh, `import` = bought from it."""
+    doc = json.loads(body)
+    groups = {int(g) for g in doc.get("groups") or []}
+    out: list[Record] = []
+    for r in doc.get("data") or []:
+        iso, partner, flow = r.get("reporterISO"), r.get("partnerISO"), FLOWS.get(r.get("flowCode"))
+        if (
+            flow is None
+            or partner != "BGD"
+            or not isinstance(iso, str)
+            or len(iso) != 3
+            or r.get("reporterCode") in groups
+            or (r.get("partner2Code") or 0) != 0
+            or (r.get("motCode") or 0) != 0
+            or (r.get("customsCode") or "C00") != "C00"
+        ):
+            continue
+        value, weight = r.get("primaryValue"), r.get("netWgt")
+        key = f"{iso}:{partner}:{r['cmdCode']}:{r['period']}:{r['flowCode']}"
+        out.append(
+            TradeFlowRecord(
+                id=ctx.rid("trade_flow", key),
+                **ctx.lineage(key),
+                reporter_iso3=iso,
+                partner_iso3=partner,
+                hs_code=str(r["cmdCode"]),
+                year=int(r["period"]),
+                flow=flow,
+                value_usd=_amount(value, allow_zero=True),
+                net_wgt_kg=_amount(weight, allow_zero=False),
+                is_mirror=True,
+            )
+        )
+    return out
 
 
 class Comtrade(Connector):
     ds_id = "DS-TRADE-01"
     title = "UN Comtrade API"
     needs = ("COMTRADE_API_KEY",)
+    parsers = {
+        "mirror_inputs_to_bgd.json": parse_mirror,
+        "mirror_outputs_from_bgd.json": parse_mirror,
+    }
+    record_types = (TradeFlowRecord,)
     field_notes = {
         "bgd_imports_garment_inputs:primaryValue": FieldNote("US$", "Trade value"),
         "bgd_imports_garment_inputs:netWgt": FieldNote("kg", "Net weight (often null)"),

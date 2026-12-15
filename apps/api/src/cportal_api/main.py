@@ -48,6 +48,8 @@ from cportal_api.schemas import BrandOut, Problem
 PROBLEM = "application/problem+json"
 # Answer without the API token: the landing JSON and the uptime probe (Render, compose).
 PUBLIC_PATHS = frozenset({"/", "/health"})
+# What API_READ_TOKEN may do (A-163).
+READ_METHODS = frozenset({"GET", "HEAD"})
 
 
 def _problem(status: int, title: str, detail: str | None, request: Request) -> JSONResponse:
@@ -73,14 +75,20 @@ def create_app() -> FastAPI:
         responses={404: {"model": Problem}, 422: {"model": Problem}},
     )
     token = os.environ.get("API_TOKEN")
+    # A second, read-only token for the MCP server (A-163, ADR-022): it opens GET and HEAD only,
+    # so it can be handed to a teammate's AI app and revoked without touching the website's token.
+    read_token = os.environ.get("API_READ_TOKEN")
     if token:  # the deployed API (A-120): only the website's server, which holds the token
 
         @app.middleware("http")
         async def require_token(request: Request, call_next: Any) -> Any:
-            if request.url.path in PUBLIC_PATHS or hmac.compare_digest(
-                request.headers.get("authorization", ""), f"Bearer {token}"
-            ):
+            given = request.headers.get("authorization", "")
+            if request.url.path in PUBLIC_PATHS or hmac.compare_digest(given, f"Bearer {token}"):
                 return await call_next(request)
+            if read_token and hmac.compare_digest(given, f"Bearer {read_token}"):
+                if request.method in READ_METHODS:
+                    return await call_next(request)
+                return _problem(403, "Forbidden", "the read-only token allows GET only", request)
             return _problem(401, "Unauthorized", "missing or wrong API token", request)
 
     app.add_middleware(

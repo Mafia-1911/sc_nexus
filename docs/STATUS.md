@@ -1,5 +1,11 @@
 # STATUS (updated 2026-12-15)
 
+Merged PR #3 (Rafee-M:m3-c1, 2026-12-15; A-161): the upstream API exposure clean-up below and
+`docs/VIDEO_SCRIPT_180S.md`. `main.py` takes the PR's version (exact-path `PUBLIC_PATHS` token
+exemption, lint-clean) with `quality_ai` (A-160) kept in the routers; the PR's decision A-148
+clashed with A-148 here and is now A-161. `docs/VIDEO_SCRIPT_180S.md` sits beside
+`docs/VIDEO_PITCH.md`: pick one before recording.
+
 User feedback pass (2026-12-15; plan, built in this order; A-157…):
 1. **Speed and loading:** a circular spinner on every loading panel and on page changes; wake
    the API from the landing page (Render's free plan sleeps after 15 min: the first call took
@@ -120,6 +126,19 @@ Feature pass (2026-11-29; A-148…A-152; ideas from `docs/proposals/2026-11-18-g
 - **Not done from the idea list:** money-at-stake counter (needs CPA's demurrage schedule,
   verify first), Telegram alerts (bot token + a watchlist table: needs the user's OK), satellite
   panel, GNN / RL experiments, carbon PDF, defect forecast, Bangla toggle.
+
+Upstream API exposure checked and fixed (2026-11-20; A-161, numbered A-148 on Rafee-M:m3-c1):
+- **Reviewed** the four commits `0dd709b`…`0a40931` (PR #2 merge, Dockerfile `CMD`, public `/`
+  and `/health`). Kept their behaviour; fixed what broke: `make lint` failed on `main.py`
+  (import order, formatting), and the Dockerfile defaulted to port 10000 while compose publishes
+  and health-checks 8000. `main.py` is back to the reviewed version plus the `/` endpoint and
+  the exact-path token exemption; a test checks that `/docs`, `/openapi.json` and data stay gated.
+- **Verified then:** `make lint`, `make type` and all 562 tests passed (with a local Postgres); the
+  OpenAPI contract unchanged; the Dockerfile `CMD` run as-is without `PORT` migrates and
+  serves `/health` and `/` on 8000.
+- **Since resolved here:** the C5 Universal Quality AI merge (Q-27, Q-28) is A-160; Next.js
+  16.4.6 is A-152.
+
 
 C6 review fixes (2026-11-19; `docs/tariffs/REVIEW_2026-11-19.md`; A-142…A-147):
 - **All 14 review findings checked**: 13 real, fixed one per commit, each with a test that

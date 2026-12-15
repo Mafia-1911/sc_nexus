@@ -68,7 +68,7 @@ team can do it; **Gap** = the project does not do it today.
 | 13 | Token optimisation | caching, trimming, smaller models… | Yes | rules first, LLM on top-K only; snippet only; JSON schema; `num_ctx` 2048 | Paste §4.4; tick the tools listed there |
 | 14 | LLMs / models used | list + notes | Yes | Qwen3 4B (default), Llama 3.1 8B (evaluated), DINOv2, AnomalyCLIP/CLIP; Claude for coding | Tick and add §4.4 |
 | 15 | Retrieval & RAG | methods + notes | **Gap** | no retrieval; `article.embedding` (pgvector, 384-d, HNSW index) exists but is never filled | Do not tick methods. Option: build hybrid news search (question B) |
-| 16 | MCP built / used | servers, tools, transport, reuse | **Gap** | no MCP server in the repo | Option: build a read-only MCP server (question A): up to 20 Submission points |
+| 16 | MCP built / used | servers, tools, transport, reuse | Met (A-163) | `apps/mcp`: read-only stdio server, 11 tools over the API, ADR-022 | Paste §4.9; tick a client or host only once the team has connected it |
 | 17 | Open-source tools | 40+ chars | Yes | `pyproject.toml`, `apps/web/package.json` | Paste §4.4 |
 | 18 | Agent frameworks | 40+ chars (80+) | Yes, honestly | no agent framework in the product; coding agents built it | Paste §4.4 (says so plainly) |
 | 19 | Fine-tuning | 40+ chars (80+) | Yes, honestly | no LLM fine-tuning; C4 trains LightGBM quantile models; C5 few-shot on frozen DINOv2 | Paste §4.4 |
@@ -91,7 +91,7 @@ team can do it; **Gap** = the project does not do it today.
 | 36 | Tunnelling tools | multi-select | Team | not in the repo | Tick only if used (ngrok, Cloudflare Tunnel…) |
 | 37 | Tooling / IDE | IDE, frameworks, deployment, memory files | Yes | `CLAUDE.md`, `AGENTS.md`, `render.yaml`, `scripts/deploy_vercel.sh` | Paste §4.6 |
 | 38 | Data & AI provenance | sources, models, responsible AI | Yes | source cards, model cards, licences (NC flagged) | Paste §4.6 |
-| 39 | MCP usage (provenance) | servers, tools, permissions | Gap | as #16 | Fill only after question A |
+| 39 | MCP usage (provenance) | servers, tools, permissions | Partly met | as #16; the servers the team used while coding are theirs to list | Paste the permissions line in §4.9 |
 | 40 | Prompt library | at least one prompt | Yes | `docs/PROMPTS.md` | Add P-01 at least; P-02…P-05 too |
 | 41 | Team | members (5 count), outside-Bangladesh member, woman on team | Team | — | Add every member with a complete profile |
 
@@ -330,9 +330,30 @@ Claims on the portal that the repository does not back (checked on m3-c1, c10192
 - **RAG:** four techniques ticked (including contextual RAG, variable chunking and GraphRAG) with
   architecture notes; worth about 37 Pre-Judgment and 17 Submission points. No retrieval,
   chunking or embedding code exists; `article.embedding` is never written.
-- **MCP servers built:** none exist (the portal shows 0, which is correct).
+- **MCP servers built:** none existed on 2026-12-15 before A-163; `apps/mcp` now exists (§4.9).
 - Team-only facts the repo cannot show: frontend AI builders (5), workflow tools (2), agentic
   frameworks (3), local runtimes and models (2 each), MCP servers used (3), tunnelling tools (2).
+
+### 4.9 MCP server (A-163, ADR-022)
+
+Built and tested on 2026-12-15: `apps/mcp`. Verified against the API on a local seeded database
+over real stdio with the MCP SDK's client; not yet against the deployed API (needs
+`API_READ_TOKEN` on Render) or inside Claude Desktop.
+
+- **MCP servers built (name):** ShipperFast MCP (`apps/mcp`, script `cportal-mcp`)
+- **Details:** A read-only MCP server written with the official Python SDK. Its 11 tools each
+  make one GET on our REST API: port wait forecast, port state, ships at port, disruptions,
+  tariff for a product, shipments, one shipment, critical suppliers, quality summary, daily brief
+  and data sources health. Inputs are checked before any call, answers keep the data-mode badge
+  (live, replay or synthetic) and are cut to about 24k characters.
+- **Transport:** tick `stdio` only.
+- **Clients / hosts:** tick only the apps the team has actually connected it to. Tested so far
+  with the MCP Python SDK's own client; Claude Desktop needs the config in
+  `apps/mcp/claude_desktop_config.example.json`.
+- **Reuse notes:** leave empty unless the server is really reused elsewhere.
+- **MCP permissions (Build Provenance):** Our own MCP server only reads: it uses a separate
+  GET-only API token (API_READ_TOKEN) that can be revoked without touching the website, and
+  every tool is marked read-only.
 
 ## 5. What the score looks like
 

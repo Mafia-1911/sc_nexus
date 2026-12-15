@@ -1,12 +1,18 @@
 # STATUS (updated 2026-12-15)
 
+Read-only MCP server (2026-12-15; A-163, ADR-022): `apps/mcp` serves 11 read-only tools over the
+REST API on stdio (`make mcp`), authenticated with a new GET-only `API_READ_TOKEN`; `make
+mcp-check` (33 tests) is part of `make check`. Verified end to end against the API on a local
+seeded database; still to do by the team: set `API_READ_TOKEN` on Render and connect Claude
+Desktop with `apps/mcp/claude_desktop_config.example.json`. Portal text in `docs/SUBMISSION.md`
+§4.9. RAG stays as the team left it on the portal (user's call); the repo has no retrieval code.
+
 CloudCamp submission prep (2026-12-15; A-162): `docs/SUBMISSION.md` assesses all 41 portal
 criteria (two scores: the 215-point Submission Score and the Pre-Judgment Score), with the
 evidence in the repo and text to paste into the portal; `docs/PROMPTS.md` is the prompt library.
 Honest fill today ≈ 168 / 215 (Master tier); the team's YouTube video adds 10. Real gaps, waiting
-on the user's go-ahead: an MCP server over the read APIs (up to +20), hybrid news search on the
-existing pgvector column (RAG rows), a public `/docs` page (portal-recommended, not scored).
-No code changed; `make check` not run yet (dependency install waits on the user's yes).
+on the user's go-ahead: hybrid news search on the existing pgvector column (RAG rows), a public
+`/docs` page (portal-recommended, not scored). The MCP server is now built (A-163, above).
 
 Merged PR #3 (Rafee-M:m3-c1, 2026-12-15; A-161): the upstream API exposure clean-up below and
 `docs/VIDEO_SCRIPT_180S.md`. `main.py` takes the PR's version (exact-path `PUBLIC_PATHS` token

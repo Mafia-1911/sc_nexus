@@ -1,0 +1,93 @@
+{
+  "method": "GET",
+  "url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
+  "calls": [
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "X",
+        "period": "2024",
+        "cmdCode": "52,54,55,60",
+        "includeDesc": "true"
+      },
+      "rows": 174
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "X",
+        "period": "2024",
+        "cmdCode": "3204,9606,9607,8452",
+        "includeDesc": "true"
+      },
+      "rows": 117
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "X",
+        "period": "2024",
+        "cmdCode": "2941,2933,2936",
+        "includeDesc": "true"
+      },
+      "rows": 74
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "X",
+        "period": "2024",
+        "cmdCode": "2937,3002,3004",
+        "includeDesc": "true"
+      },
+      "rows": 89
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "X",
+        "period": "2023",
+        "cmdCode": "52,54,55,60",
+        "includeDesc": "true"
+      },
+      "rows": 179
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "X",
+        "period": "2023",
+        "cmdCode": "3204,9606,9607,8452",
+        "includeDesc": "true"
+      },
+      "rows": 118
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "X",
+        "period": "2023",
+        "cmdCode": "2941,2933,2936",
+        "includeDesc": "true"
+      },
+      "rows": 80
+    },
+    {
+      "params": {
+        "partnerCode": 50,
+        "flowCode": "X",
+        "period": "2023",
+        "cmdCode": "2937,3002,3004",
+        "includeDesc": "true"
+      },
+      "rows": 97
+    }
+  ],
+  "headers": {
+    "user-agent": "Cportal/0.1.0 (Supply Chain Nexus research prototype)"
+  },
+  "captured_at": "2026-12-14T23:46:15.258700+00:00",
+  "status": 200,
+  "transformed": true,
+  "note": "Merged keyless preview calls (\u2264 500 rows, one year each); rows unchanged. Partner-reported exports to Bangladesh."
+}

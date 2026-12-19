@@ -14,7 +14,7 @@
 | protocol | REST |
 | pagination | — |
 | limits (documented) | free key ≈ 500 calls/day, ≤ 100,000 records/call; keyless preview ≤ 500 records (third-party documentation) |
-| limits (observed) | — |
+| limits (observed) | 2026-12-15: the stored key got 401 on the keyed `get` endpoint (it worked on 2026-10-25), so the mirror fetch uses the keyless public preview (≤ 500 rows, one year per call; calls at the cap are split by HS code). 1,950 rows: 2023 and 2024, 157 reporters (90 supplying inputs, 157 buying) |
 | licence / terms | UN Comtrade terms (free; cite UN Comtrade) |
 | attribution | — |
 | NC? | — |
@@ -23,10 +23,10 @@
 | update cadence | — |
 | Bangladesh coverage | **Bangladesh last self-reported in 2018.** Mirror data works: 2024 India→BD cotton (HS 52) $2.70 B, China→BD cotton $2.28 B, knitted fabric (60) $1.98 B, staple fibre (55) $1.56 B, filament (54) $1.50 B; India→BD antibiotics (2941) $91.7 M, heterocyclics (2933) $89.0 M |
 | failure modes observed | bad key → 401 with JSON message; bad commodity → 200 with empty data (no error); keyless preview for BD 2023 → empty |
-| quirks | — |
-| mapping to canonical | trade_flow(reporter, partner, hs, year, flow, value_usd, net_wgt_kg, is_mirror) for C1 priors |
+| quirks | mirror flows only (partner-reported); the reporter's `X` is a shipment to Bangladesh, `M` a purchase from it; country groups (isGroup) skipped; totals only (motCode 0, customsCode C00, partner2Code 0) |
+| mapping to canonical | trade_flow(reporter, partner, hs, year, flow, value_usd, net_wgt_kg, is_mirror) for C1 priors and C1's real trade network (A-162) |
 | synthetic twin | — |
-| next | — |
+| next | `python -m cportal_connectors.trade_cli fetch` refreshes the samples, then `uv run ingest --replay DS-TRADE-01 DS-TRADE-03`; a new key from comtradedeveloper.un.org would lift the 500-row cap |
 | raw schema | [DS-TRADE-01.schema.json](../../schemas/raw/DS-TRADE-01.schema.json) (inferred with genson; field profiles below) |
 
 ## Probe evidence

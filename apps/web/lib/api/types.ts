@@ -1210,6 +1210,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trade-network": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trade Network
+         * @description Suppliers → inputs → Bangladesh's export sectors → markets, the concentration of each
+         *     input, and recent real disruption events in the main supplier countries.
+         */
+        get: operations["trade_network_api_v1_trade_network_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trade-network/whatif": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trade What If
+         * @description One supplier country loses part of its supply to Bangladesh for some days: the input
+         *     value lost, who else supplies each input, and the exports of the sectors that use them.
+         */
+        post: operations["trade_what_if_api_v1_trade_network_whatif_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/traffic/factor": {
         parameters: {
             query?: never;
@@ -1719,6 +1761,50 @@ export interface components {
             /** Valid To */
             valid_to: string | null;
         };
+        /** Concentration */
+        Concentration: {
+            /**
+             * Hhi
+             * @description Herfindahl-Hirschman index, 0-10,000
+             */
+            hhi: number;
+            /** Hs */
+            hs: string;
+            /** Industry */
+            industry: string;
+            /** Label */
+            label: string;
+            /** Sectors */
+            sectors: string[];
+            /** Single Country */
+            single_country: boolean;
+            /** Suppliers */
+            suppliers: number;
+            /** Top */
+            top: components["schemas"]["SupplierShare"][];
+            /** Top1 Share */
+            top1_share: number;
+            /** Top3 Share */
+            top3_share: number;
+            /** Total Usd */
+            total_usd: number;
+        };
+        /** Coverage */
+        Coverage: {
+            /** Market Reporters */
+            market_reporters: number;
+            /** Rows */
+            rows: number;
+            /** Supplier Reporters */
+            supplier_reporters: number;
+            /**
+             * Years
+             * @description partners per latest year used
+             */
+            years: {
+                [key: string]: number;
+            };
+        };
         /** CriticalOut */
         CriticalOut: {
             /** Items */
@@ -1975,6 +2061,16 @@ export interface components {
         /** Envelope[SupplyGraphOut] */
         Envelope_SupplyGraphOut_: {
             data: components["schemas"]["SupplyGraphOut"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** Envelope[TradeNetworkView] */
+        Envelope_TradeNetworkView_: {
+            data: components["schemas"]["TradeNetworkView"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** Envelope[TradeWhatIfOut] */
+        Envelope_TradeWhatIfOut_: {
+            data: components["schemas"]["TradeWhatIfOut"];
             meta: components["schemas"]["Meta"];
         };
         /** Envelope[Union[PortStateOut, NoneType]] */
@@ -2424,6 +2520,23 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** InputHit */
+        InputHit: {
+            /** Alternatives */
+            alternatives: components["schemas"]["SupplierShare"][];
+            /** Annual From Country Usd */
+            annual_from_country_usd: number;
+            /** Country Share */
+            country_share: number;
+            /** Hs */
+            hs: string;
+            /** Label */
+            label: string;
+            /** Lost Usd */
+            lost_usd: number;
+            /** Sectors */
+            sectors: string[];
+        };
         /** ItemOut */
         ItemOut: {
             /** Category */
@@ -2706,29 +2819,6 @@ export interface components {
             lines: components["schemas"]["LineRateOut"][];
             /** Market */
             market: string;
-        };
-        /** MarketOut */
-        MarketOut: {
-            /** Code */
-            code: string;
-            /** Current Measures */
-            current_measures: number;
-            /** Data Mode */
-            data_mode: string | null;
-            /** Last Fetched At */
-            last_fetched_at: string | null;
-            /**
-             * Live Source
-             * @description DS-ID of the live schedule, if any
-             */
-            live_source: string | null;
-            /**
-             * Mfn Year
-             * @description Year of the newest reported MFN average (WITS) for this market
-             */
-            mfn_year?: number | null;
-            /** Name */
-            name: string;
         };
         /** MatrixOut */
         MatrixOut: {
@@ -3147,7 +3237,7 @@ export interface components {
             /** Latest Change At */
             latest_change_at: string | null;
             /** Markets */
-            markets: components["schemas"]["MarketOut"][];
+            markets: components["schemas"]["cportal_c6__schemas__MarketOut"][];
             /** News 30D */
             news_30d: number;
             /** Notices 30D */
@@ -3607,6 +3697,34 @@ export interface components {
             /** Valid To */
             valid_to: string | null;
         };
+        /** SectorOut */
+        SectorOut: {
+            /** Exports Usd */
+            exports_usd: number;
+            /** Hs */
+            hs: string;
+            /** Inputs */
+            inputs: string[];
+            /** Label */
+            label: string;
+            /** Markets */
+            markets: number;
+            /** Top Market */
+            top_market: string | null;
+            /** Top Market Share */
+            top_market_share: number | null;
+        };
+        /** SectorStake */
+        SectorStake: {
+            /** Exports In Window Usd */
+            exports_in_window_usd: number;
+            /** Hs */
+            hs: string;
+            /** Inputs Hit */
+            inputs_hit: string[];
+            /** Label */
+            label: string;
+        };
         /** ShipOut */
         ShipOut: {
             /** Arrival Ts */
@@ -3856,6 +3974,34 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** SupplierOut */
+        SupplierOut: {
+            /** Inputs */
+            inputs: number;
+            /** Iso3 */
+            iso3: string;
+            /** Lpi */
+            lpi?: number | null;
+            /** Lpi Year */
+            lpi_year?: number | null;
+            /** Name */
+            name: string;
+            /** Share Of Inputs */
+            share_of_inputs: number;
+            /** Value Usd */
+            value_usd: number;
+        };
+        /** SupplierShare */
+        SupplierShare: {
+            /** Iso3 */
+            iso3: string;
+            /** Name */
+            name: string;
+            /** Share */
+            share: number;
+            /** Value Usd */
+            value_usd: number;
+        };
         /** SupplyGraphOut */
         SupplyGraphOut: {
             /** Edges */
@@ -3863,11 +4009,125 @@ export interface components {
             /** Nodes */
             nodes: components["schemas"]["GraphNodeOut"][];
         };
+        /** TradeEvent */
+        TradeEvent: {
+            /** Countries */
+            countries: string[];
+            /** Id */
+            id: string;
+            /** Severity */
+            severity: number | null;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Url */
+            url: string | null;
+            /** When */
+            when: string | null;
+        };
+        /** TradeLink */
+        TradeLink: {
+            /**
+             * Kind
+             * @description flow: real USD; uses: input → sector mapping (no value)
+             * @enum {string}
+             */
+            kind: "flow" | "uses";
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Value Usd */
+            value_usd?: number | null;
+        };
+        /** TradeNetworkView */
+        TradeNetworkView: {
+            /** Available */
+            available: boolean;
+            /** Caveats */
+            caveats: string[];
+            /** Concentration */
+            concentration: components["schemas"]["Concentration"][];
+            coverage: components["schemas"]["Coverage"];
+            /** Events */
+            events: components["schemas"]["TradeEvent"][];
+            /** Links */
+            links: components["schemas"]["TradeLink"][];
+            /** Markets */
+            markets: components["schemas"]["cportal_c1__trade__MarketOut"][];
+            /** Nodes */
+            nodes: components["schemas"]["TradeNode"][];
+            /** Sectors */
+            sectors: components["schemas"]["SectorOut"][];
+            /** Suppliers */
+            suppliers: components["schemas"]["SupplierOut"][];
+            /** Totals */
+            totals: {
+                [key: string]: number;
+            };
+        };
+        /** TradeNode */
+        TradeNode: {
+            /** Hs */
+            hs?: string | null;
+            /** Id */
+            id: string;
+            /** Iso3 */
+            iso3?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "supplier" | "input" | "sector" | "market";
+            /** Label */
+            label: string;
+            /** Value Usd */
+            value_usd: number;
+        };
         /**
          * TradeNoticeKind
          * @enum {string}
          */
         TradeNoticeKind: "tariff_modification" | "trade_remedy" | "exclusion" | "other";
+        /** TradeWhatIfIn */
+        TradeWhatIfIn: {
+            /**
+             * Country
+             * @description ISO3 of the supplier
+             */
+            country: string;
+            /**
+             * Days
+             * @default 30
+             */
+            days: number;
+            /**
+             * Pct
+             * @description share of its supply lost
+             * @default 100
+             */
+            pct: number;
+        };
+        /** TradeWhatIfOut */
+        TradeWhatIfOut: {
+            /** Country */
+            country: string;
+            /** Days */
+            days: number;
+            /** Inputs */
+            inputs: components["schemas"]["InputHit"][];
+            /** Lost Usd */
+            lost_usd: number;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string[];
+            /** Pct */
+            pct: number;
+            /** Sectors */
+            sectors: components["schemas"]["SectorStake"][];
+        };
         /** VesselInPortOut */
         VesselInPortOut: {
             /**
@@ -4005,6 +4265,44 @@ export interface components {
              * @default 42
              */
             seed: number;
+        };
+        /** MarketOut */
+        cportal_c1__trade__MarketOut: {
+            /** By Sector */
+            by_sector: {
+                [key: string]: number;
+            };
+            /** Iso3 */
+            iso3: string;
+            /** Name */
+            name: string;
+            /** Share */
+            share: number;
+            /** Value Usd */
+            value_usd: number;
+        };
+        /** MarketOut */
+        cportal_c6__schemas__MarketOut: {
+            /** Code */
+            code: string;
+            /** Current Measures */
+            current_measures: number;
+            /** Data Mode */
+            data_mode: string | null;
+            /** Last Fetched At */
+            last_fetched_at: string | null;
+            /**
+             * Live Source
+             * @description DS-ID of the live schedule, if any
+             */
+            live_source: string | null;
+            /**
+             * Mfn Year
+             * @description Year of the newest reported MFN average (WITS) for this market
+             */
+            mfn_year?: number | null;
+            /** Name */
+            name: string;
         };
     };
     responses: never;
@@ -6702,6 +7000,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_ProductDetailOut_"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    trade_network_api_v1_trade_network_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_TradeNetworkView_"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    trade_what_if_api_v1_trade_network_whatif_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TradeWhatIfIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_TradeWhatIfOut_"];
                 };
             };
             /** @description Not Found */

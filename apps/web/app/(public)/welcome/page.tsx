@@ -2,6 +2,7 @@ import { Anchor, ArrowRight, Database, Gauge, Network, Newspaper, Route, ScanSea
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { HeroGlobe } from "@/components/landing/hero-globe";
 import { api } from "@/lib/api/server";
 import { currentUser } from "@/lib/auth";
 import { brandName, titled } from "@/lib/brand";
@@ -54,7 +55,7 @@ async function LiveStats() {
     { label: "active disruptions in Bangladesh", value: fmt(kpis.active_disruptions?.value) },
   ];
   return (
-    <dl className="grid grid-cols-2 gap-3" data-testid="landing-stats">
+    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="landing-stats">
       {stats.map((s) => (
         <div key={s.label} className="rounded-[var(--radius-card)] border border-border bg-surface/80 p-4 backdrop-blur">
           <dd className="tabular text-3xl font-semibold tracking-tight text-primary">{s.value}</dd>
@@ -70,7 +71,7 @@ export default async function WelcomePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
       {/* Hero */}
-      <section className="grid items-center gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:py-16">
+      <section className="grid items-center gap-8 py-8 lg:grid-cols-[1.1fr_1fr] lg:py-12">
         <div className="flex flex-col gap-6">
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface/70 px-3 py-1 text-xs text-muted backdrop-blur">
             <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--success,#2f9e6b)]" />
@@ -102,12 +103,15 @@ export default async function WelcomePage() {
             )}
           </div>
         </div>
-        <div className="flex flex-col gap-3">
-          <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-56 w-full rounded-[var(--radius-card)]" />}>
-            <LiveStats />
-          </Suspense>
-          <p className="text-xs text-muted">Real numbers from public sources right now; the app badges every figure LIVE, REPLAY or SYNTHETIC.</p>
-        </div>
+        <HeroGlobe />
+      </section>
+
+      {/* Live numbers */}
+      <section className="flex flex-col gap-3">
+        <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton spin h-28 w-full rounded-[var(--radius-card)]" />}>
+          <LiveStats />
+        </Suspense>
+        <p className="text-xs text-muted">Real numbers from public sources right now; the app badges every figure LIVE, REPLAY or SYNTHETIC.</p>
       </section>
 
       {/* Lenses */}

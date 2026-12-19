@@ -1,0 +1,16 @@
+{
+  "method": "GET",
+  "url": "https://api.worldbank.org/v2/country/DEU;USA;CHN;IND;GBR;FRA;ESP;POL;ITA;CAN;JPN;NLD;AUS;AUT;CHE;DNK;CZE;KOR;TUR;BRA;SWE;MEX;PAK;SVK;IRL;BEN;BEL;IDN;NOR;SAU;ARE;SGP;HKG;MYS;THA;CHL;FIN;MLI;VNM;ROU/indicator/LP.LPI.OVRL.XQ",
+  "params": {
+    "format": "json",
+    "date": "2007:2026",
+    "per_page": 2000
+  },
+  "headers": {
+    "user-agent": "Cportal/0.1.0 (Supply Chain Nexus research prototype)"
+  },
+  "captured_at": "2026-12-14T23:46:15.258700+00:00",
+  "status": 200,
+  "transformed": false,
+  "note": "LPI overall for the 40 largest trade partners of Bangladesh"
+}

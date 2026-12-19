@@ -5,7 +5,9 @@ description = "Universal Quality AI (C5): Zero-shot manufacturing defect detecti
 requires-python = ">=3.11"
 dependencies = [
     "anomalib>=2.0.0",
-    "open-clip-torch>=2.20.0",
+    # anomalib 2.x WinCLIP unpacks encode_image(...) into (image, patch) embeddings: open-clip
+    # 2.26.1+ changed that return value (anomalib[clip] pins the same range).
+    "open-clip-torch>=2.23.0,<2.26.1",
     "torch>=2.0.0",
     "torchvision>=0.15.0",
     "opencv-python-headless>=4.8.0",

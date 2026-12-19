@@ -11,6 +11,7 @@ active only if it beats the baseline's pinball loss on the test period (AGENTS r
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
@@ -176,17 +177,26 @@ _cache: dict[str, Any] = {}
 
 
 def active(session: Session) -> tuple[WaitModel, dict[str, Any]] | None:
-    """The active berth-wait model (loaded once per process and model version)."""
-    row = session.execute(
-        select(ModelVersion.id, ModelVersion.card, ModelVersion.metrics)
+    """The active berth-wait model (loaded once per process and model version). Only the id is
+    read per call: the card holds the serialised model, and re-reading it for every ship made
+    `/ships` take ~8 s on the hosted database. The id itself is re-checked once a minute."""
+    if "model" in _cache and time.monotonic() - _cache["checked"] < 60:
+        return _cache["model"], _cache["metrics"]
+    model_id = session.scalar(
+        select(ModelVersion.id)
         .where(ModelVersion.name == NAME, ModelVersion.is_active.is_(True))
         .order_by(ModelVersion.registered_at.desc())
         .limit(1)
-    ).first()
-    if row is None:
+    )
+    if model_id is None:
+        _cache.clear()
         return None
-    if _cache.get("id") != row[0]:
-        _cache.update(id=row[0], model=WaitModel.load(row[1]), metrics=row[2])
+    if _cache.get("id") != model_id:
+        row = session.execute(
+            select(ModelVersion.card, ModelVersion.metrics).where(ModelVersion.id == model_id)
+        ).one()
+        _cache.update(id=model_id, model=WaitModel.load(row[0]), metrics=row[1])
+    _cache["checked"] = time.monotonic()
     return _cache["model"], _cache["metrics"]
 
 

@@ -40,6 +40,8 @@ SOURCES = [
     "DS-AIS-02",
     "DS-WX-02",
     "DS-GEO-05",
+    "DS-TRADE-01",
+    "DS-TRADE-03",
 ]
 
 
@@ -693,3 +695,18 @@ def test_daily_brief_cites_every_number(client: TestClient) -> None:
                 assert line["cites"], line["text"]
     world = client.get("/api/v1/brief").json()["data"]["lines"]
     assert any(c["kind"] == "recommendation" for line in world for c in line["cites"])
+
+
+def test_trade_network_is_real_mirror_data_with_a_what_if(client: TestClient) -> None:
+    """C1 on real data (A-162): replayed Comtrade mirror flows, countries only, REPLAY badge."""
+    body = client.get("/api/v1/trade-network").json()
+    assert body["meta"]["mode"] == "replay" and "DS-TRADE-01" in body["meta"]["sources"]
+    net = body["data"]
+    assert net["available"] and net["concentration"] and net["suppliers"] and net["markets"]
+    assert {n["kind"] for n in net["nodes"]} == {"supplier", "input", "sector", "market"}
+    assert all(link["value_usd"] is None for link in net["links"] if link["kind"] == "uses")
+    top = net["suppliers"][0]["iso3"]
+    hit = client.post("/api/v1/trade-network/whatif", json={"country": top, "pct": 50, "days": 30})
+    assert hit.status_code == 200 and hit.json()["data"]["lost_usd"] > 0
+    miss = client.post("/api/v1/trade-network/whatif", json={"country": "ZZZ"})
+    assert miss.status_code == 404

@@ -259,7 +259,8 @@ export interface paths {
         };
         /**
          * Live Snapshot
-         * @description Current positions snapshot for hosts without WebSockets.
+         * @description The same positions message as `/ws/live`, once: for hosts without WebSockets to the
+         *     browser (the deployed site polls it through its own server, A-117).
          */
         get: operations["live_snapshot_api_v1_live_get"];
         put?: never;

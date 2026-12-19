@@ -25,3 +25,4 @@ Template: `docs/brief/07-decisions.md` §3. Status values: proposed, accepted, s
 | [ADR-019](ADR-019-c4-gfw-labels-point-in-time-cqr-rsf-replay.md) | C4 on GFW port-visit labels, point-in-time features, CQR, a survival forest and an honest replay | accepted |
 | [ADR-020](ADR-020-c5-dinov2-onnx-few-zero-shot-aql-betabinomial.md) | C5 on DINOv2-S patches (ONNX, CPU), few- and zero-shot scoring, ISO 2859-1 lots and a beta-binomial lot risk | accepted |
 | [ADR-021](ADR-021-c6-tariff-monitor-versioned-measures-snapshot-diffs.md) | C6 tariff monitor as its own capability package, with versioned measures, snapshot diffs and a precomputed rate matrix | accepted |
+| [ADR-022](ADR-022-read-only-mcp-server-over-the-api.md) | A read-only MCP server over the REST API, run on stdio by the AI app, with its own read token | accepted |

@@ -1,5 +1,24 @@
 # STATUS (updated 2026-12-15)
 
+Read-only MCP server (2026-12-15; A-163, ADR-022): `apps/mcp` serves 11 read-only tools over the
+REST API on stdio (`make mcp`), authenticated with a new GET-only `API_READ_TOKEN`; `make
+mcp-check` (33 tests) is part of `make check`. Verified end to end against the API on a local
+seeded database; still to do by the team: set `API_READ_TOKEN` on Render and connect Claude
+Desktop with `apps/mcp/claude_desktop_config.example.json`. Portal text in `docs/SUBMISSION.md`
+§4.9. RAG stays as the team left it on the portal (user's call); the repo has no retrieval code.
+
+CloudCamp submission prep (2026-12-15; A-162): `docs/SUBMISSION.md` assesses all 41 portal
+criteria (two scores: the 215-point Submission Score and the Pre-Judgment Score), with the
+evidence in the repo and text to paste into the portal; `docs/PROMPTS.md` is the prompt library.
+Honest fill today ≈ 168 / 215 (Master tier); the team's YouTube video adds 10. Real gaps, waiting
+on the user's go-ahead: hybrid news search on the existing pgvector column (RAG rows), a public
+`/docs` page (portal-recommended, not scored). The MCP server is now built (A-163, above).
+
+Merged PR #3 (Rafee-M:m3-c1, 2026-12-15; A-161): the upstream API exposure clean-up below and
+`docs/VIDEO_SCRIPT_180S.md`. `main.py` takes the PR's version (exact-path `PUBLIC_PATHS` token
+exemption, lint-clean) with `quality_ai` (A-160) kept in the routers; the PR's decision A-148
+clashed with A-148 here and is now A-161. `docs/VIDEO_SCRIPT_180S.md` sits beside
+`docs/VIDEO_PITCH.md`: pick one before recording.
 Second feedback round (2026-12-15, A-161…A-164):
 - **Quality Lab model picker (A-161):** choose the teammate's WinCLIP (when its engine runs) or
   CLIP from Hugging Face running in the browser (B/32 default, B/16), with each model's
@@ -151,6 +170,19 @@ Feature pass (2026-11-29; A-148…A-152; ideas from `docs/proposals/2026-11-18-g
 - **Not done from the idea list:** money-at-stake counter (needs CPA's demurrage schedule,
   verify first), Telegram alerts (bot token + a watchlist table: needs the user's OK), satellite
   panel, GNN / RL experiments, carbon PDF, defect forecast, Bangla toggle.
+
+Upstream API exposure checked and fixed (2026-11-20; A-161, numbered A-148 on Rafee-M:m3-c1):
+- **Reviewed** the four commits `0dd709b`…`0a40931` (PR #2 merge, Dockerfile `CMD`, public `/`
+  and `/health`). Kept their behaviour; fixed what broke: `make lint` failed on `main.py`
+  (import order, formatting), and the Dockerfile defaulted to port 10000 while compose publishes
+  and health-checks 8000. `main.py` is back to the reviewed version plus the `/` endpoint and
+  the exact-path token exemption; a test checks that `/docs`, `/openapi.json` and data stay gated.
+- **Verified then:** `make lint`, `make type` and all 562 tests passed (with a local Postgres); the
+  OpenAPI contract unchanged; the Dockerfile `CMD` run as-is without `PORT` migrates and
+  serves `/health` and `/` on 8000.
+- **Since resolved here:** the C5 Universal Quality AI merge (Q-27, Q-28) is A-160; Next.js
+  16.4.6 is A-152.
+
 
 C6 review fixes (2026-11-19; `docs/tariffs/REVIEW_2026-11-19.md`; A-142…A-147):
 - **All 14 review findings checked**: 13 real, fixed one per commit, each with a test that

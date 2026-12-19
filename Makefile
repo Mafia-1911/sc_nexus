@@ -10,7 +10,7 @@ export DATABASE_URL := postgresql+psycopg://cportal:cportal@localhost:5432/cport
 .PHONY: help setup test lint fmt type check probe probe-p0 probe-p1 cards collect-ais ais-report synth-ais \
 	db-local db-local-stop migrate revision ingest seed calibrate api openapi up down seed-docker erd golden golden-walk \
 	worker web-setup web web-check e2e demo road-graph cloud-tariffs \
-	quality-ai-setup quality-demo quality-smoke
+	quality-ai-setup quality-demo quality-smoke mcp mcp-check
 
 help: ## List targets
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -33,7 +33,7 @@ fmt: ## Apply ruff fixes and formatting
 type: ## mypy over the packages
 	$(UV) run mypy
 
-check: lint type test web-check ## Everything CI runs
+check: lint type test web-check mcp-check ## Everything CI runs
 
 probe: ## Probe one source: make probe DS=DS-WX-01
 	@test -n "$(DS)" || (echo "usage: make probe DS=<DS-ID>"; exit 2)
@@ -99,6 +99,14 @@ web: ## Next dev server on http://127.0.0.1:3000 (API_URL defaults to http://127
 
 web-check: ## Web typecheck and lint
 	cd apps/web && npm run typecheck && npm run lint
+
+mcp: ## Read-only MCP server on stdio (ADR-022; SHIPPERFAST_API_URL, SHIPPERFAST_API_TOKEN)
+	$(UV) run --project apps/mcp cportal-mcp
+
+mcp-check: ## MCP server: lint, types and tests (its own uv project, ADR-022)
+	$(UV) run ruff check apps/mcp
+	$(UV) run ruff format --check apps/mcp
+	cd apps/mcp && $(UV) run mypy && $(UV) run pytest
 
 e2e: ## Playwright smoke test against http://127.0.0.1:3000 (screenshots → docs/screenshots)
 	cd apps/web && npx playwright test

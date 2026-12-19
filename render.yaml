@@ -21,5 +21,6 @@ services:
       - {key: CPORTAL_C5_LIVE, value: "0"}   # 512 MB: no image model in memory
       - {key: DATABASE_URL, sync: false}     # Neon direct URL (paste from .env)
       - {key: API_TOKEN, sync: false}        # the shared token (paste from .env)
+      - {key: API_READ_TOKEN, sync: false}   # optional GET-only token for the MCP server (ADR-022)
       - {key: MAPBOX_API, sync: false}       # Route Planner live traffic tiles
       - {key: DATADOCKED_APIKEY, sync: false}  # on-demand ship registry lookups

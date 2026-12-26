@@ -1,4 +1,20 @@
-# STATUS (updated 2026-12-15)
+# STATUS (updated 2026-12-26)
+
+API check and Vercel Git builds (2026-12-26):
+- **APIs: no code fault found.** The deployed code (62453b0) ran locally against the hosted DB
+  (read-only GETs, the web's `day=today&scenario=` defaults): all 60 GET routes answer; the
+  only non-200s are by design (404 "pick a scenario" for synthetic-only C1 graph, C5 lots and
+  the order book; 501 zero-shot off on the 512 MB host). Production web build, 13 pages on real
+  data and in the cyclone scenario: no console errors or failed requests. ruff, format, mypy
+  (253 files), import contracts 6 kept, pytest (DB tests skip), tsc, ESLint pass.
+- **Vercel Git builds fixed:** they failed because the project's Root Directory was unset (the
+  build ran at the repo root: "Couldn't find any `pages` or `app` directory"). Set to
+  `apps/web`, so a push to `m3-c1` now deploys the website.
+- **Stale hosted data:** CPA berths and ship positions in Neon end 2026-12-14/15; run
+  `make cloud-refresh` (or its timer) to bring them up to date.
+- **Reachability note:** from the developer's network in Bangladesh, Render's Cloudflare edge
+  answers 429 (managed challenge) and `*.vercel.app` does not connect; test from elsewhere.
+
 
 Second feedback round (2026-12-15, A-161…A-164):
 - **Quality Lab model picker (A-161):** choose the teammate's WinCLIP (when its engine runs) or

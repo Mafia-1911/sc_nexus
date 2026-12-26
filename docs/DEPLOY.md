@@ -153,7 +153,7 @@ Do these steps in order, from the repo root, with `.env` in place and Docker run
 |---|---|
 | API or worker code | Push to `m3-c1`; Render auto-deploys. Rebuild the local image (`make up`) so the refresh scripts run the new code. |
 | A migration | Push. Render runs `alembic upgrade head` on start. If it adds C6 tables or columns, run `make cloud-tariffs`. |
-| Web code | `scripts/deploy_vercel.sh` (or push, if the Vercel Git integration is on). |
+| Web code | Push to `m3-c1`; Vercel builds `apps/web` (the project's Root Directory, set 2026-12-26). |
 | Tariff parsers or config | Rebuild the image, run `make cloud-tariffs`, and bump `PARSER_VERSION` if parser output changed (no phantom changes). |
 | Secrets | Edit `.env`, then re-run `deploy_vercel.sh` or update Render's env vars. |
 
@@ -167,6 +167,7 @@ Do these steps in order, from the repo root, with `.env` in place and Docker run
 | Local `uv run …` changed the live site | You ran outside `make` with the team `.env`. Use `make` targets or set `DATABASE_URL` to the local database. |
 | `cportal-app:latest` not found | Build the image with `make up` (or `docker compose build`). |
 | Neon "compute time exceeded" | Stop `worker-cloud` and use the timer instead. |
+| `deploy_vercel.sh` says `apps/web/apps/web` does not exist | The project's Root Directory is `apps/web` (for Git builds). Push to `m3-c1` instead; the script's env-var step still applies. |
 | Push or auto-deploy stopped after the repo move | Reconnect Render/Vercel to `Rafee-M/sc_nexus`, and set the git remote: `git remote set-url origin https://github.com/Rafee-M/sc_nexus.git`. |
 
 ## 6. Can a Claude cloud session run and verify it?

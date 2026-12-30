@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "shipperfast": {
+      "command": "uv",
+      "args": ["run", "--project", "/path/to/sc_nexus/apps/mcp", "cportal-mcp"],
+      "env": {
+        "SHIPPERFAST_API_URL": "https://cportal-api.onrender.com",
+        "SHIPPERFAST_API_TOKEN": "paste the read-only token (API_READ_TOKEN) here"
+      }
+    }
+  }
+}
